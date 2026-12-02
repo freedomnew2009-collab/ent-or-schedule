@@ -694,6 +694,21 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .odc.wf{border-color:var(--gold);background:var(--gd);}
 .opd-ph{display:none;}
 
+/* แถว OR / premium / Consult ในช่องวันของปฏิทิน */
+.oc-ors{display:flex;flex-direction:column;gap:2px;padding:0 5px 6px;margin-top:-2px;}
+.oc-or{display:flex;flex-wrap:wrap;align-items:center;gap:1px 5px;width:100%;min-width:0;border:0;border-radius:5px;padding:3px 6px;font-family:inherit;text-align:left;cursor:pointer;
+  font-size:11px;line-height:1.25;color:var(--t);background:color-mix(in srgb, #A6392A 9%, var(--s));box-shadow:inset 3px 0 0 #A6392A;}
+.oc-or b{font-size:10px;color:#6B2D2D;white-space:nowrap;}
+.oc-or span{font-weight:700;min-width:0;}
+.oc-or s{color:var(--red);}
+.oc-or.pr{background:color-mix(in srgb, #C9A54E 16%, var(--s));box-shadow:inset 3px 0 0 #C9A54E;}
+.oc-or.pr b{color:#8a5a00;}
+.oc-or.cs{background:color-mix(in srgb, #2E7D4F 12%, var(--s));box-shadow:inset 3px 0 0 #2E7D4F;}
+.oc-or.cs b{color:#2E7D4F;}
+.oc-or:hover{filter:brightness(.96);}
+.oc-or.dim{opacity:.25;}
+.oc-or.hl{outline:2px solid var(--dc);outline-offset:-1px;}
+@media (max-width: 768px){html:not(.opd-pdfing) .oc-ors{padding:0 8px 8px;gap:4px;}html:not(.opd-pdfing) .oc-or{font-size:14px;padding:7px 10px;min-height:38px;}html:not(.opd-pdfing) .oc-or b{font-size:12px;}}
 /* สลับมุมมอง: ดูทั้งเดือน / จัดตาราง */
 .opd-vw{display:grid;grid-template-columns:1fr 1fr;gap:0;border:1px solid var(--b2);border-radius:10px;overflow:hidden;margin-bottom:10px;max-width:440px;}
 .opd-vw button{padding:10px 8px;min-height:42px;border:0;background:var(--s);color:var(--t2);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
@@ -1120,6 +1135,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
           <span class="lg-tp"><span class="os-tp">แทน</span> ลงคนอื่นแทนคนในแม่แบบ (แตะช่องดูว่าแม่แบบเป็นใคร)</span>
           <span class="lg-tp"><span style="border:1.5px dashed var(--t3);padding:0 5px;border-radius:4px;font-style:italic;">ชื่อเส้นประ</span> ตามแม่แบบ ยังไม่ได้ลงวันนั้น</span>
           <span><span style="outline:2px solid var(--red);padding:0 4px;border-radius:3px;">กรอบแดง</span> แพทย์ถูกลงซ้ำ 2 ห้องช่วงเดียวกัน</span>
+          <span class="lg-tp"><span class="oc-or pr" style="display:inline-flex;width:auto;padding:0 6px;"><b>premium</b></span> <span class="oc-or cs" style="display:inline-flex;width:auto;padding:0 6px;"><b>Consult</b></span> แถว OR / premium / Consult ของวันนั้น (แตะเพื่อเปลี่ยนเฉพาะวัน)</span>
         </div>
         <div id="opdLoad"></div>
         <div class="opd-card" id="opdWeekCard">
@@ -2938,6 +2954,7 @@ async function pullSheet(mode){
       opdMigrateTags();
       opdSeedOr();
       opdMigratePremIn();
+      opdMigrateConsult();
     }
 
     clearTimeout(ldrTimeout);
@@ -3308,7 +3325,7 @@ function opdMigrateTags(){
 }
 // ตาราง OR / นอกเวลา ตาม PDF ต.ค. 2569 — แยกจากห้องตรวจ OPD ไม่นับในภาระงาน OPD
 //   OPD.or = {rows:['OR Major',...], c:{'1|0':[{d:[id,id],w:[1,3,4,5]}]}}  (วันจันทร์ แถวแรก)
-var OPD_OR_ROWS=['OR Major','OR Minor','premium ในเวลา','premium นอกเวลา'];
+var OPD_OR_ROWS=['OR Major','OR Minor','premium ในเวลา','premium นอกเวลา','Consult'];
 function opdSeedOr(){
   if(OPD.or||!OPD.doctors.length)return;
   var id=function(n){var d=OPD.doctors.filter(function(x){return opdKey(x.name)===n&&!x.tag;})[0];return d&&d.id;};
@@ -3317,7 +3334,7 @@ function opdSeedOr(){
   var c={},a=id('พญจิรัชญา'),b=id('พญลดาทิพย์');
   if(a&&b)c['1|0']=[{d:[a,b],w:[1,3,4,5]}];
   c['2|3']=[{d:[vy],w:[]}];c['4|3']=[{d:[vy],w:[]}];
-  OPD.or={rows:OPD_OR_ROWS.slice(),c:c};OPD.settings.premIn=1;opdMark(keys);
+  OPD.or={rows:OPD_OR_ROWS.slice(),c:c};OPD.settings.premIn=1;OPD.settings.consult=1;opdMark(keys);
 }
 // แทรกแถว OR ใหม่ที่ตำแหน่ง at — เลื่อนเลขแถวของแม่แบบและของวันที่เปลี่ยนเฉพาะวันตามไปด้วย
 function opdOrInsertRow(at,name){
@@ -3341,6 +3358,13 @@ function opdMigratePremIn(){
     opdOrInsertRow(x>-1?x:rows.length,'premium ในเวลา');
   }
   OPD.settings.premIn=1;opdMark('settings');
+}
+// เพิ่มแถว "Consult" แยกต่อท้าย (ครั้งเดียว — ถ้าลบทิ้งภายหลังจะไม่กลับมาอีก)
+function opdMigrateConsult(){
+  if(!OPD.or||OPD.settings.consult)return;
+  var rows=opdOrEnsure().rows;
+  if(!rows.some(function(r){return /consult/i.test(r);})){rows.push('Consult');opdMark('or');}
+  OPD.settings.consult=1;opdMark('settings');
 }
 function opdOrRows(){return (OPD.or&&OPD.or.rows&&OPD.or.rows.length)?OPD.or.rows:OPD_OR_ROWS;}
 function opdOrEnsure(){if(!OPD.or)OPD.or={rows:OPD_OR_ROWS.slice(),c:{}};if(!OPD.or.c)OPD.or.c={};if(!OPD.or.rows)OPD.or.rows=OPD_OR_ROWS.slice();return OPD.or;}
@@ -3388,6 +3412,7 @@ function opdOrHTML(y,m,interactive){
 }
 var opdOrDayCur=null;
 function opdOpenOrDay(dw,r){opdOrDayCur={dw:dw,r:r,i:null};renderOpdOrDay();openModal('opdModal');}
+function opdOpenOrDayAt(i,r){opdOrDayCur={dw:parseD(i).getDay(),r:r,i:i};renderOpdOrDay();openModal('opdModal');}
 function renderOpdOrDay(){
   var O=opdOrDayCur,isos=opdMonthIsos(opdYr,opdMo).filter(function(i){return parseD(i).getDay()===O.dw;});
   var h='<div class="mhd"><div class="mtl">🏥 '+esc(opdOrRows()[O.r])+' · วัน'+DTH[O.dw]+' · '+MTH[opdMo]+' '+(opdYr+543)+'</div><button class="mcl" onclick="closeModal(\'opdModal\')" type="button">✕</button></div>'
@@ -3772,7 +3797,19 @@ function opdCellHTML(i){
     else row=OPD_SES.map(function(ses){return opdSlotHTML(i,ri,ses,s,seen);}).join('');
     h+='<div class="or'+(!a&&!b&&!opdGhost(i,ri,'am',s)&&!opdGhost(i,ri,'pm',s)?' none':'')+'" style="--rc:'+OPD_RC[ri%OPD_RC.length]+'"><span class="or-n" title="'+esc(rn)+'">'+(ri+1)+'</span>'+row+'</div>';
   });
-  return h+'</div></div>';
+  return h+'</div>'+opdCellOrHTML(i)+'</div>';
+}
+// แถว OR / premium / Consult ของวันนั้น (ตามแม่แบบ หรือที่เปลี่ยนเฉพาะวัน) — แตะเพื่อเปลี่ยนเฉพาะวันนี้
+function opdCellOrHTML(i){
+  var h='';
+  opdOrRows().forEach(function(rn,r){
+    var v=opdOrDay(i,r),ids=v.d.filter(function(x){return opdDoc(x);});if(!ids.length)return;
+    var d0=opdDoc(ids[0]),f=opdFocus,hit=f&&ids.indexOf(f)>-1;
+    h+='<button type="button" class="oc-or'+(/consult/i.test(rn)?' cs':/premium/i.test(rn)?' pr':'')+(f?(hit?' hl':' dim'):'')+'" style="--dc:'+d0.color+'" onclick="opdOpenOrDayAt(\''+i+'\','+r+')" title="'+esc(rn)+(v.own?' · เปลี่ยนเฉพาะวันนี้':' · ตามแม่แบบ')+'">'
+      +'<b>'+esc(rn)+'</b><span>'+ids.map(function(x){var d=opdDoc(x),lv=opdLeave(x,i);return lv?'<s>'+esc(opdShort(d.name))+'</s>':esc(opdShort(d.name));}).join(' + ')+'</span>'
+      +(v.own?'<span class="os-tp">เฉพาะวันนี้</span>':'')+'</button>';
+  });
+  return h?'<div class="oc-ors">'+h+'</div>':'';
 }
 // mode: 'all' = ช่องเดียวทั้งวัน (แพทย์เดียวกันเช้า+บ่าย) · 'void' = ห้องไม่มีแพทย์ทั้งวัน
 function opdSlotHTML(i,ri,ses,s,seen,mode){
