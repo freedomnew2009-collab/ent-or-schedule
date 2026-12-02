@@ -888,12 +888,20 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .ot-add{color:var(--t3);font-size:18px;display:block;text-align:center;line-height:40px;}
 .ot-add.sm{font-size:13px;line-height:18px;opacity:.55;}
 .ot-tp td{height:46px;}
+.ot-tp td.tp-c{padding:3px;cursor:default;}
+.ot-tp td.tp-c:hover{background:transparent;}
+.tp-sh{display:grid;grid-template-columns:1fr 1fr;margin-top:3px;font-size:10px;font-weight:600;opacity:.85;}
+.tp-sh span{display:inline-flex;align-items:center;justify-content:center;gap:4px;}
+.tp-all .ot-e.all{margin-bottom:3px;}
+.tp-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px;}
+.tp-s{min-height:44px;border-radius:5px;padding:2px;cursor:pointer;min-width:0;}
+.tp-s.am{background:color-mix(in srgb, #E8A838 6%, transparent);}
+.tp-s.pm{background:color-mix(in srgb, #6E9BD6 7%, transparent);}
+.tp-s:hover{background:var(--s2);}
+.tp-s.over{outline:2.5px solid var(--gold);outline-offset:-2px;background:var(--gd);}
+.tp-s .ot-e{font-size:11.5px;}
 .ot-tp th small{display:block;font-size:10px;font-weight:500;opacity:.85;font-family:'JetBrains Mono',monospace;}
 .ot-tp th small s{opacity:.6;}
-.ot-tp tr.tp-am td:not(.dn){border-bottom:1px dashed var(--b2);}
-.ot-tp td.tp-ss{cursor:default;background:var(--s2);vertical-align:middle;font-size:12px;font-weight:700;}
-.ot-tp td.tp-ss span{display:inline-flex;align-items:center;gap:5px;}
-.ot-tp td.tp-ss small{display:block;font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:500;color:var(--t2);}
 .tp-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 12px;}
 .tp-steps>div{display:flex;gap:8px;align-items:flex-start;background:var(--td2);border:1px solid var(--b);border-radius:10px;padding:8px 10px;font-size:12px;color:var(--t2);line-height:1.45;}
 .tp-steps>div>b{flex-shrink:0;width:22px;height:22px;border-radius:50%;background:var(--teal);color:var(--s);display:flex;align-items:center;justify-content:center;font-size:12px;}
@@ -4085,7 +4093,7 @@ function opdDnd(root,itemSel,targetSel,onDrop){
 opdDnd(document.getElementById('opdCal'),'.os.fill,.os.gh','.os',function(it,tg){
   opdMoveSlot({i:it.dataset.i,k:it.dataset.k,whole:it.dataset.all==='1'},{i:tg.dataset.i,k:tg.dataset.k});
 });
-opdDnd(document.getElementById('opdTplGrid'),'.ot-e[data-key]','td[data-cell]',function(it,tg){
+opdDnd(document.getElementById('opdTplGrid'),'.ot-e[data-key]','[data-cell]',function(it,tg){
   opdTplMoveCell(it.dataset.key,+it.dataset.x,tg.dataset.cell,it.dataset.all==='1',tg.dataset.ses);
 });
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&opdMoveSrc)opdCancelMove();});
@@ -4534,42 +4542,54 @@ function renderOpdTpl(){
     +'<span class="sp">'+(opdTplCount()?'ปฏิทินเดือนนี้ตรงแม่แบบ <b class="n">'+st.match+'/'+st.total+'</b> ช่วง'+(df?' · <b style="color:var(--red)">ต่าง '+df+' ช่วง</b>':' ✅'):'ยังไม่มีแม่แบบ — แตะช่องด้านล่างเพื่อเริ่ม หรือใช้ปฏิทินที่จัดไว้ใน ⚙️ เครื่องมืออื่น')+'</span>'
     +'<button type="button" class="bss'+(opdSync?' on':'')+'" onclick="opdSyncToggle()" title="เปิด = แก้แม่แบบแล้ววันที่ยังเป็นตามแม่แบบในเดือนนี้เปลี่ยนตามทันที">'+(opdSync?'🔗 ปฏิทินเปลี่ยนตาม: เปิด':'🔗 ปฏิทินเปลี่ยนตาม: ปิด')+'</button>'
     +(opdTplCount()?'<button class="bs" onclick="openOpdGen()" type="button">⚡ ลงเดือนนี้ตามแม่แบบ</button>':'');
-  // หัวตาราง: วัน + วันที่จริงของเดือนที่เลือก
-  var h='<div class="ot-wrap"><table class="ot ot-pdf ot-tp"><thead><tr><th class="dn-h" style="width:96px;"></th><th style="width:74px;"></th>'
+  // หัวตาราง: วัน + วันที่จริงของเดือนที่เลือก + แบ่ง เช้า | บ่าย เหมือนปฏิทินรายเดือน
+  var h='<div class="ot-wrap"><table class="ot ot-pdf ot-tp"><thead><tr><th class="dn-h" style="width:96px;"></th>'
     +[1,2,3,4,5].map(function(dw){
       var ds=isos.filter(function(i){return parseD(i).getDay()===dw;}).map(function(i){var d=parseD(i).getDate();return opdIsClosed(i)?'<s>'+d+'</s>':d;});
-      return '<th>'+DTH[dw]+'<small>'+ds.join(' ')+'</small></th>';
+      return '<th>'+DTH[dw]+'<small>'+ds.join(' ')+'</small><div class="tp-sh"><span><i class="sd"></i>เช้า</span><span><i class="sd pm"></i>บ่าย</span></div></th>';
     }).join('')+'</tr></thead><tbody>';
   var same=function(a,b){return opdTplSame(a,b)&&(a.t||'')===(b.t||'');};
   rooms.forEach(function(rn,ri){
-    OPD_SES.forEach(function(ses,si){
-      h+='<tr class="tp-'+ses+'">'+(si?'':'<td class="dn" rowspan="2" style="--rc:'+OPD_RC[ri%OPD_RC.length]+'"><span class="ot-rn">'+esc(rn)+'</span></td>')
-        +'<td class="tp-ss"><span><i class="sd'+(ses==='pm'?' pm':'')+'"></i>'+(ses==='am'?'เช้า':'บ่าย')+'</span><small>'+esc(opdSesTime(ses))+'</small></td>';
-      [1,2,3,4,5].forEach(function(dw){
-        var key=dw+'|'+ri+'-'+ses,list=OPD.template[key]||[],k=ri+'-'+ses,other=OPD.template[dw+'|'+ri+'-'+opdOther(ses)]||[];
-        var days=isos.filter(function(i){return parseD(i).getDay()===dw&&!opdIsClosed(i);}),hit=list.map(function(){return {n:0,ok:0};}),extra={},eo=[];
+    h+='<tr><td class="dn" style="--rc:'+OPD_RC[ri%OPD_RC.length]+'"><span class="ot-rn">'+esc(rn)+'</span></td>';
+    [1,2,3,4,5].forEach(function(dw){
+      var days=isos.filter(function(i){return parseD(i).getDay()===dw&&!opdIsClosed(i);});
+      var L={},H={},X={};
+      OPD_SES.forEach(function(ses){
+        var key=dw+'|'+ri+'-'+ses,list=OPD.template[key]||[],k=ri+'-'+ses,hit=list.map(function(){return {n:0,ok:0};}),extra={},eo=[];
         days.forEach(function(i){
           var e=opdTplPick(i,ri,ses),v=opdGet(i,k),x=e?list.indexOf(e):-1;
           if(x>-1){hit[x].n++;if((v&&v.d===e.d)||(!v&&opdLeave(e.d,i)))hit[x].ok++;}
           if(v&&opdDoc(v.d)&&(!e||e.d!==v.d)){if(!extra[v.d]){extra[v.d]=[];eo.push(v.d);}extra[v.d].push(parseD(i).getDate());}
         });
-        h+='<td data-cell="'+dw+'|'+ri+'" data-ses="'+ses+'" onclick="opdOpenTpl(\''+key+'\')">'+list.map(function(e,x){
-          var d=opdDoc(e.d),m=hit[x],all=other.some(function(o){return same(o,e);});
-          return '<span class="ot-e" draggable="true" data-key="'+key+'" data-x="'+x+'"'+(all?' data-all="1"':'')+' onclick="event.stopPropagation();opdOpenTpl(\''+key+'\','+x+')" style="--dc:'+(d?d.color:'#888')+'">'
-            +esc(d?opdShort(d.name):'(ไม่พบชื่อ)')+(e.t?' <span class="os-t">'+esc(e.t)+'</span>':'')+(all?' <span class="os-ad">ทั้งวัน</span>':'')
-            +(e.w&&e.w.length?'<i>'+opdWeeksTxt(e.w,dw)+'</i>':'')
-            +(m.n&&m.ok<m.n?'<span class="ot-m'+(m.ok?' part':' no')+'">ปฏิทินตรง '+m.ok+'/'+m.n+' วัน</span>':'')+'</span>';
-        }).join('')
-          +eo.map(function(id){var d=opdDoc(id);return '<span class="ot-x">ปฏิทินลง <b>'+esc(opdShort(d.name))+'</b> วันที่ '+extra[id].join(', ')+'</span>';}).join('')
-          +'<span class="ot-add'+(list.length||eo.length?' sm':'')+'">＋</span></td>';
+        L[ses]=list;H[ses]=hit;X[ses]={eo:eo,extra:extra};
       });
-      h+='</tr>';
+      var ent=function(ses,e,x,all){
+        var key=dw+'|'+ri+'-'+ses,d=opdDoc(e.d),m=H[ses][x];
+        if(all){var mp=H.pm[L.pm.findIndex(function(o){return same(o,e);})];if(mp)m={n:m.n+mp.n,ok:m.ok+mp.ok};}
+        return '<span class="ot-e'+(all?' all':'')+'" draggable="true" data-key="'+key+'" data-x="'+x+'"'+(all?' data-all="1"':'')+' onclick="event.stopPropagation();opdOpenTpl(\''+key+'\','+x+')" style="--dc:'+(d?d.color:'#888')+'">'
+          +esc(d?opdShort(d.name):'(ไม่พบชื่อ)')+(e.t?' <span class="os-t">'+esc(e.t)+'</span>':'')+(all?' <span class="os-ad">ทั้งวัน</span>':'')
+          +(e.w&&e.w.length?'<i>'+opdWeeksTxt(e.w,dw)+'</i>':'')
+          +(m.n&&m.ok<m.n?'<span class="ot-m'+(m.ok?' part':' no')+'">ปฏิทินตรง '+m.ok+'/'+m.n+' วัน</span>':'')+'</span>';
+      };
+      // ทั้งวัน (เช้าและบ่ายเป็นรายการเดียวกัน) แสดงเต็มความกว้าง · ที่เหลือแยกคอลัมน์ เช้า | บ่าย
+      var allH='',col={am:'',pm:''};
+      L.am.forEach(function(e,x){if(L.pm.some(function(o){return same(o,e);}))allH+=ent('am',e,x,true);else col.am+=ent('am',e,x,false);});
+      L.pm.forEach(function(e,x){if(!L.am.some(function(o){return same(o,e);}))col.pm+=ent('pm',e,x,false);});
+      OPD_SES.forEach(function(ses){
+        col[ses]+=X[ses].eo.map(function(id){var d=opdDoc(id);return '<span class="ot-x">ปฏิทินลง <b>'+esc(opdShort(d.name))+'</b> วันที่ '+X[ses].extra[id].join(', ')+'</span>';}).join('');
+      });
+      h+='<td class="tp-c" data-cell="'+dw+'|'+ri+'">'+(allH?'<div class="tp-all">'+allH+'</div>':'')+'<div class="tp-2">'
+        +OPD_SES.map(function(ses){
+          return '<div class="tp-s '+ses+'" data-cell="'+dw+'|'+ri+'" data-ses="'+ses+'" onclick="opdOpenTpl(\''+dw+'|'+ri+'-'+ses+'\')" title="'+(ses==='am'?'เช้า ':'บ่าย ')+esc(opdSesTime(ses))+' — แตะเพื่อเพิ่ม/แก้">'
+            +col[ses]+'<span class="ot-add'+(col[ses]||allH?' sm':'')+'">＋</span></div>';
+        }).join('')+'</div></td>';
     });
+    h+='</tr>';
   });
   // แถว OR / premium ต่อท้าย เหมือน PDF
   var C=(OPD.or&&OPD.or.c)||{};
   opdOrRows().forEach(function(rn,r){
-    h+='<tr class="ot-or"><td class="dn" colspan="2" onclick="opdOrRowName('+r+')" title="แตะเพื่อเปลี่ยนชื่อ/ลบแถว" style="cursor:pointer;"><span class="ot-rn or">'+esc(rn)+'</span></td>';
+    h+='<tr class="ot-or"><td class="dn" onclick="opdOrRowName('+r+')" title="แตะเพื่อเปลี่ยนชื่อ/ลบแถว" style="cursor:pointer;"><span class="ot-rn or">'+esc(rn)+'</span></td>';
     [1,2,3,4,5].forEach(function(dw){
       var list=C[dw+'|'+r]||[];
       h+='<td onclick="opdOpenOr('+dw+','+r+')">'+list.map(function(e){
