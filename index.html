@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ENT OR Schedule · v7.0</title>
+<title>ENT OR Schedule · v6.9</title>
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E3A5F">
@@ -984,7 +984,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
   <div class="sb-logo">
     <div class="ico">🏥</div>
     <h2>ENT OR Schedule</h2>
-    <p>แผนก หู คอ จมูก · v7.0</p>
+    <p>แผนก หู คอ จมูก · v6.9</p>
     <div class="sb-editor" id="sbEditor" onclick="openEditorModal()" title="Email ผู้แก้ไข — กดเพื่อเปลี่ยน"></div>
   </div>
   <div class="nav-sec">
@@ -1081,9 +1081,9 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
           <div class="cal-mnav"><button class="cnbtn" onclick="opdNav(-1)" type="button">‹</button><div class="cal-mt" id="opdTitle">–</div><button class="cnbtn" onclick="opdNav(1)" type="button">›</button></div>
           <div class="opd-acts">
             <button class="bss opd-edonly" id="opdUndoBtn" onclick="opdUndo()" type="button" disabled>↩️ เลิกทำ</button>
-            <button class="bss opd-edonly" id="opdDragBtn" onclick="opdDragToggle()" type="button" title="กดเปิด = ลากชื่อแล้วย้ายทุกวันเดียวกันในเดือนนี้ · ปิด = ย้ายเฉพาะวันนั้น · แม่แบบไม่เปลี่ยน">🔁 ลากย้าย: เฉพาะวันนั้น</button>
+            <button class="bss opd-edonly" id="opdDragBtn" onclick="opdDragToggle()" type="button" title="กดเปิด = ลากชื่อแล้วย้ายทุกสัปดาห์ (แม่แบบเปลี่ยนตาม) · ปิด = ย้ายเฉพาะวันนั้น">🔁 ลากย้าย: เฉพาะวันนั้น</button>
             <button class="bss opd-edonly" id="opdSyncBtn" onclick="opdLearnAsk()" type="button" title="ยึดปฏิทินเดือนที่เปิดอยู่ แล้วสร้างแม่แบบประจำสัปดาห์ใหม่ทั้งหมด">📤 ส่งปฏิทินไปสร้างแม่แบบ</button>
-            <button class="bs opd-edonly" onclick="openOpdGen()" type="button">📥 รับจากแม่แบบ</button>
+            <button class="bs opd-edonly" onclick="openOpdGen()" type="button">⚡ สร้างอัตโนมัติ</button>
             <button class="bss" onclick="opdPrint('cal')" type="button">🖨️ พิมพ์ปฏิทิน A4</button>
             <button class="bss" onclick="opdSavePdf('month')" type="button" title="บันทึกปฏิทิน + ตารางประจำสัปดาห์ เป็นไฟล์ PDF หน้าตาเหมือนบนเว็บ">💾 บันทึก PDF</button>
           </div>
@@ -1091,7 +1091,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
         <div class="opd-sync" id="opdSync" style="margin:-4px 0 8px;"></div>
         <button class="opd-tl opd-edonly" id="opdTplLine" onclick="opdTab('tpl')" type="button" style="display:none;"></button>
         <div class="opd-docs" id="opdDocChips"></div>
-        <div class="opd-hint" id="opdHint">แตะชื่อแพทย์เพื่อดูว่าออกตรวจวันไหนบ้าง · แตะช่องเพื่อแก้ไข · ลากชื่อไปวางช่องอื่นได้ (มือถือ: กดค้างแล้วลาก) · ตารางรายเดือนแยกจากแม่แบบ — แก้แม่แบบแล้วกด 📤 ส่งไปตารางรายเดือน</div>
+        <div class="opd-hint" id="opdHint">แตะชื่อแพทย์เพื่อดูว่าออกตรวจวันไหนบ้าง · แตะช่องเพื่อแก้ไข · ลากชื่อไปวางช่องอื่นได้ (มือถือ: กดค้างแล้วลาก) · เปิด 🔗 ซิงค์ แล้วแม่แบบจะเปลี่ยนตาม</div>
         <div id="opdSum"></div>
         <div class="opd-move" id="opdMoveBar"></div>
         <div class="opd-after" id="opdAfterBar"></div>
@@ -1124,8 +1124,8 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
           <h3>🧩 แม่แบบตารางประจำสัปดาห์</h3>
           <div class="tp-steps">
             <div><b>1</b><span><b>แตะช่อง</b>ในตาราง แล้วแตะชื่อแพทย์ = เพิ่มทันที</span></div>
-            <div><b>2</b><span>แก้แม่แบบแล้ว<b>ตารางรายเดือนยังไม่เปลี่ยน</b></span></div>
-            <div><b>3</b><span>กด <b>📤 ส่งไปตารางรายเดือน</b> เพื่อลงเดือนที่เลือก</span></div>
+            <div><b>2</b><span>ปฏิทินเดือนที่เลือก<b>เปลี่ยนตามอัตโนมัติ</b> ดูผลได้ด้านล่าง</span></div>
+            <div><b>3</b><span>เดือนใหม่กด <b>⚡ ลงเดือนนี้ตามแม่แบบ</b></span></div>
           </div>
           <div class="opd-link" id="opdTplLink"></div>
           <div id="opdTplGrid"></div>
@@ -1145,7 +1145,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
         <div class="set-sec">
           <div class="opd-ch" style="margin-bottom:8px;">
             <div><div class="opd-ct" id="opdTplPrevT">ผลในปฏิทิน</div>
-            <div class="opd-cs">ปฏิทินจริงของเดือนนี้ — เปลี่ยนเมื่อกด 📤 ส่งไปตารางรายเดือน เท่านั้น · แตะวันเพื่อไปแก้ไขในปฏิทิน</div></div>
+            <div class="opd-cs">ปฏิทินจริงของเดือนนี้ (รวมวันที่แก้เฉพาะวัน) · แตะวันเพื่อไปแก้ไขในปฏิทิน</div></div>
             <button class="bss" onclick="opdView='over';try{localStorage.setItem('ent_opd_view','over');}catch(e){};opdTab('month')" type="button">🗓️ เปิดหน้าดูทั้งเดือน ›</button>
           </div>
           <div id="opdTplPrev"></div>
@@ -2927,7 +2927,6 @@ async function pullSheet(mode){
       opdMigrateConsult();
       opdMigrateOrOrder();
       opdMigrateTplOne();
-      opdMigrateSplit();
     }
 
     clearTimeout(ldrTimeout);
@@ -3248,7 +3247,7 @@ function opdDefSettings(){return Object.assign({},OPD_DEF_SET,{rooms:OPD_DEF_SET
 var opdYr=new Date().getFullYear(),opdMo=new Date().getMonth();
 try{if(localStorage.getItem('ent_opd_sync')==='0')var _opdSyncOff=1;}catch(e){}
 var opdFocus=null,opdWeekSel=null,opdMoveSrc=null,opdDrag=null,opdUndoStack=[],opdTabCur='month';
-var opdSync=false,opdPick={},opdDayCur=null,opdTplKey=null,opdTplNew={d:null,w:[],t:''},opdGenOpt={mode:'fill',leave:true};
+var opdSync=!window._opdSyncOff,opdPick={},opdDayCur=null,opdTplKey=null,opdTplNew={d:null,w:[],t:''},opdGenOpt={mode:'fill',leave:true};
 
 // ตารางตัวอย่างเดือน ต.ค. 2569 (จากไฟล์ที่ส่งมา) — ใช้ครั้งแรกเมื่อยังไม่มีข้อมูล OPD เลย
 // รูปแบบ: 'วันที่|ห้องช่วงแพทย์' เช่น 0p5* = ห้อง 1 บ่าย แพทย์ o5 ป้าย Chest
@@ -3373,24 +3372,6 @@ function opdMigrateTplOne(){
   if(ch)opdMark('template');
   OPD.settings.tplOne=1;opdMark('settings');
 }
-// แยกตารางรายเดือนจากแม่แบบ (ครั้งเดียว): เดือนที่มีข้อมูล + เดือนนี้ + เดือนหน้า
-// ลงชื่อตามแม่แบบที่เคยแสดงเป็นเส้นประ และแถว OR / Premium ลงในตารางจริง ให้หน้าตาเหมือนเดิม
-function opdMigrateSplit(){
-  if(OPD.settings.tplSplit||!OPD.doctors.length)return;
-  var now=new Date(),ms={},keys=[];
-  [0,1].forEach(function(a){var d=new Date(now.getFullYear(),now.getMonth()+a,1);ms[d.getFullYear()+'-'+d.getMonth()]=1;});
-  Object.keys(OPD.days).forEach(function(i){var d=parseD(i);ms[d.getFullYear()+'-'+d.getMonth()]=1;});
-  Object.keys(ms).forEach(function(ym){
-    var p=ym.split('-');
-    opdMonthIsos(+p[0],+p[1]).forEach(function(i){
-      var b=OPD.days[i]?JSON.stringify(OPD.days[i]):null;
-      opdFillDay(i,false,true);
-      if((OPD.days[i]?JSON.stringify(OPD.days[i]):null)!==b)keys.push('d'+i);
-    });
-  });
-  if(keys.length)opdMark(keys);
-  OPD.settings.tplSplit=1;opdMark('settings');
-}
 // เพิ่มแถว "Consult" แยกต่อท้าย (ครั้งเดียว — ถ้าลบทิ้งภายหลังจะไม่กลับมาอีก)
 function opdMigrateConsult(){
   if(!OPD.or||OPD.settings.consult)return;
@@ -3409,7 +3390,7 @@ function opdOrTpl(i,r,ses){
   list.forEach(function(e){if((!ses||!e.s||e.s===ses)&&(!e.w||!e.w.length||e.w.indexOf(nth)>-1)){(e.d||[]).forEach(function(x){if(ids.indexOf(x)<0)ids.push(x);});if(e.t&&!t)t=e.t;}});
   return {d:ids,t:t,own:0};
 }
-// ตารางรายเดือน: days[i].or[r] = [id] (ทั้งวัน) หรือ {am:[id],pm:[id]} (แยกช่วง) — ไม่มี = ไม่มีแพทย์
+// เปลี่ยนเฉพาะวัน: days[i].or[r] = [id] (ทั้งวัน) หรือ {am:[id],pm:[id]} (แยกช่วง — ช่วงที่ไม่มี = ตามแม่แบบ)
 // ses ไม่ส่ง = รวมเช้า+บ่าย · split = เช้ากับบ่ายไม่เหมือนกัน
 function opdOrDay(i,r,ses){
   if(!ses){
@@ -3417,21 +3398,10 @@ function opdOrDay(i,r,ses){
     b.d.forEach(function(x){if(d.indexOf(x)<0)d.push(x);});
     return {d:d,t:a.t||b.t,own:a.own||b.own,split:!opdIdsEq(a.d,b.d),am:a,pm:b};
   }
-  // ตารางรายเดือนแยกจากแม่แบบ: ไม่มีข้อมูล = ไม่มีแพทย์ · own = ต่างจากแม่แบบ
-  var o=(OPD.days[i]||{}).or,v=o&&o[r],d=(Array.isArray(v)?v:(v&&v[ses]))||[];
-  return {d:d.slice(),t:'',own:!opdIdsEq(d,opdOrTpl(i,r,ses).d)};
-}
-// ส่งแถว OR ของแม่แบบลงวันที่ i · replace = ทับของเดิม · ไม่งั้นเติมเฉพาะแถวที่ยังไม่มีข้อมูล
-function opdOrFillDay(i,replace){
-  var n=0;if(opdIsClosed(i))return n;
-  var d=OPD.days[i]||(OPD.days[i]={}),o=d.or||(d.or={});
-  opdOrRows().forEach(function(rn,r){
-    if(!replace&&o[r]!=null)return;
-    var am=opdOrTpl(i,r,'am').d,pm=opdOrTpl(i,r,'pm').d,v=opdIdsEq(am,pm)?(am.length?am:null):{am:am,pm:pm};
-    if(v){if(JSON.stringify(o[r])!==JSON.stringify(v)){o[r]=v;n++;}}else if(o[r]!=null){delete o[r];n++;}
-  });
-  if(!Object.keys(o).length)delete d.or;
-  opdTidy(i);return n;
+  var o=(OPD.days[i]||{}).or,v=o&&o[r];
+  if(Array.isArray(v))return {d:v.slice(),t:'',own:1};
+  if(v&&v[ses]!=null)return {d:v[ses].slice(),t:'',own:1};
+  return opdOrTpl(i,r,ses);
 }
 function opdIdsEq(a,b){return JSON.stringify(a.slice().sort())===JSON.stringify(b.slice().sort());}
 function opdSesLbl(ses){return ses==='am'?'เช้า':ses==='pm'?'บ่าย':'ทั้งวัน';}
@@ -3445,16 +3415,9 @@ function opdOrHTML(y,m,interactive){
   rows.forEach(function(rn,r){
     h+='<div class="wk-orn"'+(interactive==='tpl'?' onclick="opdOrRowName('+r+')" title="แตะเพื่อเปลี่ยนชื่อแถว"':'')+'>'+esc(rn)+'</div>';
     for(var dw=1;dw<=5;dw++){
-      // แม่แบบ: รายการในแม่แบบ · หน้าเดือน/พิมพ์: สรุปจากตารางรายเดือนจริง (จัดกลุ่มตามแพทย์ + วันที่)
-      var list=interactive==='tpl'?(C[dw+'|'+r]||[]):[],ex=[];
-      if(interactive!=='tpl'){
-        var days=isos.filter(function(i){return parseD(i).getDay()===dw&&!opdIsClosed(i);});
-        days.forEach(function(i){
-          var v=opdOrDay(i,r);if(!v.d.length)return;var tx=opdOrDayTxt(v),g=ex.filter(function(z){return z.tx===tx;})[0];
-          if(!g)ex.push(g={tx:tx,d0:v.d[0],ds:[]});g.ds.push(parseD(i).getDate());
-        });
-        ex.forEach(function(g){g.all=g.ds.length===days.length;});
-      }
+      var list=C[dw+'|'+r]||[];
+      // วันที่เปลี่ยนเฉพาะวันนั้นในเดือนนี้
+      var ex=interactive==='tpl'?[]:isos.filter(function(i){var o=(OPD.days[i]||{}).or;return parseD(i).getDay()===dw&&!opdIsClosed(i)&&o&&o[r]!=null;});
       h+='<div class="wk-c'+(list.length||ex.length?'':' nil')+'"'+(interactive==='tpl'?' onclick="opdOpenOr('+dw+','+r+')"':interactive==='day'?' onclick="opdOpenOrDay('+dw+','+r+')" title="แตะเพื่อเปลี่ยนเฉพาะบางวัน"':' style="cursor:default"')+'>';
       if(!list.length&&!ex.length)h+=interactive?'<span class="ot-add">＋</span>':'';
       list.forEach(function(e){
@@ -3462,9 +3425,9 @@ function opdOrHTML(y,m,interactive){
         h+='<div class="wk-e" style="--dc:'+(d0?d0.color:'#888')+'"><div class="wk-e1"><b>'+esc(opdOrNames(e))+'</b>'+(e.t?'<em>'+esc(e.t)+'</em>':'')+'</div>'
           +'<div class="wk-e2">'+(e.s?opdSesLbl(e.s)+' · ':'')+esc(opdWeeksTxtM(e.w,dw,y,m))+'</div></div>';
       });
-      ex.forEach(function(g){
-        var d0=opdDoc(g.d0);
-        h+='<div class="wk-e" style="--dc:'+(d0?d0.color:'#888')+'"><div class="wk-e1"><b>'+esc(g.tx)+'</b></div><div class="wk-e2">'+(g.all?'ทุกสัปดาห์':esc(g.ds.join(', ')+' '+MS[m]))+'</div></div>';
+      ex.forEach(function(i){
+        var v=opdOrDay(i,r),ids=v.d,d0=opdDoc(ids[0]);
+        h+='<div class="wk-e wk-ex" style="--dc:'+(d0?d0.color:'#A6392A')+'"><div class="wk-e1"><b>'+parseD(i).getDate()+' '+MS[m]+': '+esc(v.split?'เช้า '+opdOrIdsTxt(v.am.d)+' / บ่าย '+opdOrIdsTxt(v.pm.d):opdOrIdsTxt(ids))+'</b></div><div class="wk-e2">เปลี่ยนเฉพาะวันนั้น</div></div>';
       });
       h+='</div>';
     }
@@ -3478,11 +3441,11 @@ function opdOrDayTxt(v){return v.split?'เช้า '+opdOrIdsTxt(v.am.d)+' · 
 function renderOpdOrDay(){
   var O=opdOrDayCur,isos=opdMonthIsos(opdYr,opdMo).filter(function(i){return parseD(i).getDay()===O.dw;});
   var h='<div class="mhd"><div class="mtl">🏥 '+esc(opdOrRows()[O.r])+' · วัน'+DTH[O.dw]+' · '+MTH[opdMo]+' '+(opdYr+543)+'</div><button class="mcl" onclick="closeModal(\'opdModal\')" type="button">✕</button></div>'
-    +'<div class="opd-mh">แตะวันที่เพื่อแก้<b>เฉพาะวันนั้น</b> — แม่แบบไม่เปลี่ยน · แก้แม่แบบที่แท็บ 🧩 แม่แบบ แล้วกด 📤 ส่งไปตารางรายเดือน</div>';
+    +'<div class="opd-mh">แตะวันที่เพื่อเปลี่ยน<b>เฉพาะวันนั้น</b> — แม่แบบไม่เปลี่ยน · แก้ทุกสัปดาห์ได้ที่แท็บ 🧩 แม่แบบ</div>';
   isos.forEach(function(i){
     var dt=parseD(i),cl=opdIsClosed(i),v=opdOrDay(i,O.r),on=O.i===i;
     h+='<div class="opd-ap'+(on?' on':'')+'" style="'+(cl?'opacity:.55;':'cursor:pointer;')+(on?'border-color:var(--teal);':'')+'"'+(cl?'':' onclick="if(event.target.closest(\'button\'))return;opdOrDayCur.s=null;opdOrDayCur.i=opdOrDayCur.i===\''+i+'\'?null:\''+i+'\';if(opdOrDayCur.i&&opdOrDay(opdOrDayCur.i,opdOrDayCur.r).split)opdOrDayCur.s=\'am\';renderOpdOrDay()"')+'>'
-      +'<b>'+opdFmt(i)+'</b> · '+(cl?'วันหยุด':'<b>'+esc(opdOrDayTxt(v))+'</b>'+(v.own?' <span class="os-tp">ต่างจากแม่แบบ</span>':''));
+      +'<b>'+opdFmt(i)+'</b> · '+(cl?'วันหยุด':'<b>'+esc(opdOrDayTxt(v))+'</b>'+(v.own?' <span class="os-tp">เปลี่ยนเฉพาะวันนี้</span>':' <span style="color:var(--t3);font-size:11px;">ตามแม่แบบ</span>'));
     if(on){
       var S=O.s;if(S)v=opdOrDay(i,O.r,S);
       h+='<div class="opd-row" style="margin:8px 0 0;">'+[null,'am','pm'].map(function(x){
@@ -3492,7 +3455,7 @@ function renderOpdOrDay(){
         var sel=v.d.indexOf(d.id)>-1;
         return '<button type="button" class="opd-db'+(sel?' on':'')+'" style="--dc:'+d.color+'" onclick="opdOrDaySet(\''+i+'\',\''+d.id+'\')"><span class="d-dot" style="background:'+d.color+'"></span>'+opdDocHTML(d)+(sel?'<span class="tp">✓</span>':'')+'</button>';
       }).join('')+'</div><div class="opd-row" style="margin:0;"><button type="button" class="bss" onclick="opdOrDaySet(\''+i+'\',\'-\')">🚫 งด'+(S?'ช่วง'+opdSesLbl(S):'วันนี้')+'</button>'
-        +(v.own?'<button type="button" class="bss" onclick="opdOrDaySet(\''+i+'\',null)">🧩 ใช้ตามแม่แบบ</button>':'')+'</div>';
+        +(v.own?'<button type="button" class="bss" onclick="opdOrDaySet(\''+i+'\',null)">↩️ กลับไปตามแม่แบบ</button>':'')+'</div>';
     }
     h+='</div>';
   });
@@ -3501,18 +3464,25 @@ function renderOpdOrDay(){
 }
 // id = สลับแพทย์คนนั้น · '-' = งดวันนั้น · null = กลับไปตามแม่แบบ
 // ช่วงที่เลือก (opdOrDayCur.s): null = ทั้งวัน (เช้า+บ่ายเหมือนกัน) · 'am'/'pm' = เฉพาะช่วงนั้น
-// id = สลับแพทย์คนนั้น · '-' = งด · null = ใช้ตามแม่แบบ (คัดลอกจากแม่แบบมาลงวันนี้)
 function opdOrDaySet(i,id){
-  var r=opdOrDayCur.r,S=opdOrDayCur.s,cur=opdOrDay(i,r,S).d,tA=opdOrTpl(i,r,'am').d,tP=opdOrTpl(i,r,'pm').d;
-  var f=function(){if(id==='-')return [];var n=cur.slice(),x=n.indexOf(id);if(x>-1)n.splice(x,1);else n.push(id);return n;};
+  var r=opdOrDayCur.r,S=opdOrDayCur.s,cur=opdOrDay(i,r,S).d,nx;
+  if(id===null)nx=null;else if(id==='-')nx=[];
+  else{nx=cur.slice();var x=nx.indexOf(id);if(x>-1)nx.splice(x,1);else nx.push(id);}
   opdSnap([i],'OR '+opdFmt(i));
-  var d=OPD.days[i]||(OPD.days[i]={}),o=d.or||(d.or={}),p=o[r];
-  var am=(Array.isArray(p)?p:(p&&p.am))||[],pm=(Array.isArray(p)?p:(p&&p.pm))||[];
-  if(!S){if(id===null){am=tA;pm=tP;}else am=pm=f();}
-  else{var nv=id===null?(S==='am'?tA:tP):f();if(S==='am')am=nv;else pm=nv;}
-  var v=opdIdsEq(am,pm)?(am.length?am.slice():null):{am:am.slice(),pm:pm.slice()};
-  if(v)o[r]=v;else delete o[r];
-  if(!Object.keys(o).length)delete d.or;
+  var d=OPD.days[i]||(OPD.days[i]={}),o=d.or||(d.or={}),v;
+  if(!S){
+    // เท่ากับแม่แบบทั้งเช้าและบ่าย = ไม่ต้องเก็บ
+    if(nx&&opdIdsEq(nx,opdOrTpl(i,r,'am').d)&&opdIdsEq(nx,opdOrTpl(i,r,'pm').d))nx=null;
+    v=nx;
+  }else{
+    var p=o[r],am=Array.isArray(p)?p.slice():p&&p.am,pm=Array.isArray(p)?p.slice():p&&p.pm;
+    if(S==='am')am=nx;else pm=nx;
+    if(am&&opdIdsEq(am,opdOrTpl(i,r,'am').d))am=null;
+    if(pm&&opdIdsEq(pm,opdOrTpl(i,r,'pm').d))pm=null;
+    v=am&&pm&&opdIdsEq(am,pm)?am:(am||pm)?{}:null;
+    if(v&&!Array.isArray(v)){if(am)v.am=am;if(pm)v.pm=pm;}
+  }
+  if(v)o[r]=v;else{delete o[r];if(!Object.keys(o).length)delete d.or;}
   opdTidy(i);opdCommit([i]);renderOpdOrDay();
 }
 function opdWeeksTxtM(w,dw,y,m){
@@ -3770,7 +3740,7 @@ function renderOpdMonth(){
   var tl=document.getElementById('opdTplLine');
   if(opdTplCount()){
     var st=opdTplStat(opdYr,opdMo),df=st.total-st.match;
-    tl.innerHTML='🧩 ตรงแม่แบบ <b>'+st.match+'/'+st.total+'</b> ช่วง'+(df?' · ต่าง '+df+' ช่วง (ป้าย <span class="os-tp">แทน</span>)':' · ตรงทั้งเดือน')+' — ดู/แก้แม่แบบ ›';
+    tl.innerHTML='🧩 ตรงแม่แบบ <b>'+st.match+'/'+st.total+'</b> ช่วง'+(df?' · ต่าง '+df+' ช่วง (ป้าย <span class="os-tp">แทน</span> / ชื่อเส้นประ)':' · ตรงทั้งเดือน')+' — ดู/แก้แม่แบบ ›';
     tl.style.display='';
   }else{tl.innerHTML='🧩 ยังไม่มีแม่แบบประจำสัปดาห์ — แตะเพื่อตั้งจากเดือนนี้ ›';tl.style.display='';}
   renderOpdSum(isos);
@@ -3863,10 +3833,10 @@ function opdCellOrHTML(i){
     // เช้ากับบ่ายเหมือนกัน = ช่องเดียวเต็มแถว · ต่างกัน = แยก เช้า | บ่าย
     var btn=function(v,ses){
       var ids=v.d.filter(function(x){return opdDoc(x);}),d0=ids.length&&opdDoc(ids[0]),hit=f&&ids.indexOf(f)>-1;
-      return '<button type="button" class="os '+(ses||'span')+' oc-x'+(ids.length?' fill':' empty')+(f?(hit?' hl':' dim'):'')+'"'+(d0?' style="--dc:'+d0.color+'"':'')+' onclick="opdOpenOrDayAt(\''+i+'\','+R.r+(ses?',\''+ses+'\'':'')+')" title="'+esc(R.name)+(ses?' · '+opdSesLbl(ses):'')+(ids.length?'':' · แตะเพื่อเพิ่มแพทย์วันนี้')+'">'
+      return '<button type="button" class="os '+(ses||'span')+' oc-x'+(ids.length?' fill':' empty')+(f?(hit?' hl':' dim'):'')+'"'+(d0?' style="--dc:'+d0.color+'"':'')+' onclick="opdOpenOrDayAt(\''+i+'\','+R.r+(ses?',\''+ses+'\'':'')+')" title="'+esc(R.name)+(ses?' · '+opdSesLbl(ses):'')+(v.own?' · เปลี่ยนเฉพาะวันนี้':ids.length?' · ตามแม่แบบ':' · แตะเพื่อเพิ่มแพทย์วันนี้')+'">'
         +'<small class="oc-xl">'+esc(R.name)+(ses?' · '+opdSesLbl(ses):'')+'</small>'
         +'<span class="os-n">'+(ids.length?ids.map(function(x){var d=opdDoc(x),lv=opdLeave(x,i),n=esc(opdShort(d.name));return '<span>'+(lv?'<s>'+n+'</s>':n)+'</span>';}).join('<span>&nbsp;+&nbsp;</span>'):'–')+'</span>'
-        +'</button>';
+        +(v.own?'<span class="os-tp">เฉพาะวันนี้</span>':'')+'</button>';
     };
     h+='<div class="or orx '+R.cls+'"><span class="or-n" title="'+esc(R.name)+'">'+R.b+'</span>'
       +(V.split?btn(V.am,'am')+btn(V.pm,'pm'):btn(V))+'</div>';
@@ -4034,7 +4004,7 @@ function renderOpdMoveBar(){
   var el=document.getElementById('opdMoveBar');if(!el)return;
   if(!opdMoveSrc){el.classList.remove('show');el.innerHTML='';return;}
   var M=opdMoveSrc,v=opdCurOrGhost(M.i,M.k),d=v&&opdDoc(v.d),r=+M.k.split('-')[0];
-  el.innerHTML='<span>↔️ กำลังย้าย <b>'+esc(d?opdShort(d.name):'')+'</b> ('+opdFmt(M.i)+' · '+esc(M.whole?opdRooms()[r]+' ทั้งวัน':opdSlotName(M.k))+')<br><b>แตะช่องปลายทาง</b> — '+(M.sync===true?'<b>ย้ายทุกสัปดาห์ในเดือนนี้</b>':Array.isArray(M.sync)?'ย้ายสัปดาห์ที่ '+M.sync.join(', '):'ย้ายเฉพาะวันนั้น')+' · ถ้าช่องนั้นมีแพทย์อยู่จะสลับกัน</span>'
+  el.innerHTML='<span>↔️ กำลังย้าย <b>'+esc(d?opdShort(d.name):'')+'</b> ('+opdFmt(M.i)+' · '+esc(M.whole?opdRooms()[r]+' ทั้งวัน':opdSlotName(M.k))+')<br><b>แตะช่องปลายทาง</b> — '+(M.sync===true?'<b>ย้ายทุกสัปดาห์</b> (แม่แบบเปลี่ยนตาม)':Array.isArray(M.sync)?'ย้ายสัปดาห์ที่ '+M.sync.join(', '):'ย้ายเฉพาะวันนั้น')+' · ถ้าช่องนั้นมีแพทย์อยู่จะสลับกัน</span>'
     +'<button class="bss" onclick="opdCancelMove()" type="button">ยกเลิก</button>';
   el.classList.add('show');
 }
@@ -4063,6 +4033,11 @@ function opdMoveSlot(src,dst,sync){
     if(b&&(!a||a.d!==b.d))swapped=true;
     items.push({i:src.i,k:p[0],v:b},{i:dst.i,k:p[1],v:a});
   });
+  // ย้ายทุกสัปดาห์: ถ้าแม่แบบต้นทางกำหนดเฉพาะบางสัปดาห์ (เช่น จันทร์ที่ 1,3,4) ปลายทางได้สัปดาห์เดียวกัน
+  if(sync===true){
+    var sp=src.k.split('-'),se=opdTplPick(src.i,+sp[0],sp[1]);
+    if(se&&first&&se.d===first.d&&se.w&&se.w.length)sync=se.w.slice();
+  }
   var n=opdSetSlots(items,'ย้าย '+nm,sync);
   toast((swapped?'🔁 สลับ ':'✅ ย้าย ')+nm+' → '+opdFmt(dst.i)+' · '+(src.whole?opdRooms()[+dr]+' ทั้งวัน':opdSlotName(dst.k))+opdSyncMsg(n),'ok');
 }
@@ -4197,11 +4172,11 @@ function renderOpdSlotModal(){
     var nth=opdNth(i),W=Array.isArray(P.sync)?P.sync:null;
     h+='<div class="opd-sec">เปลี่ยนเฉพาะวันนี้ หรือทุกสัปดาห์?</div><div class="opd-mode">'
       +'<button type="button" class="'+(!P.sync?'on':'')+'" onclick="opdPickSync(false)">📅 เฉพาะวันนี้<small>'+esc(opdFmt(i))+'</small></button>'
-      +'<button type="button" class="'+(P.sync===true?'on':'')+'" onclick="opdPickSync(true)">🔁 ทุกสัปดาห์<small>ทุกวัน'+DTH[dw]+'ในเดือนนี้</small></button>'
+      +'<button type="button" class="'+(P.sync===true?'on':'')+'" onclick="opdPickSync(true)">🔁 ทุกสัปดาห์<small>ทุกวัน'+DTH[dw]+'</small></button>'
       +'<button type="button" class="'+(W?'on':'')+'" onclick="opdPickSync(['+nth+'])">🗓️ บางสัปดาห์<small>เลือกได้</small></button></div>';
     if(W)h+='<div class="opd-row">'+[1,2,3,4,5].map(function(n){return '<button type="button" class="chk-chip'+(W.indexOf(n)>-1?' on':'')+'" onclick="opdPickWeek('+n+')">'+DTH[dw]+'ที่ '+n+' <small>('+opdNthLbl(dw,n,parseD(i).getFullYear(),parseD(i).getMonth())+(n===nth?' · วันนี้':'')+')</small></button>';}).join('')+'</div>';
     h+='<div class="opd-mh" style="margin:-2px 0 12px;">'
-      +(!P.sync?'เปลี่ยนแค่วันนี้':P.sync===true?'วัน'+DTH[dw]+'ทุกวันในเดือนนี้เปลี่ยนเหมือนกัน':'เปลี่ยนเฉพาะวัน'+DTH[dw]+'ที่ '+W.join(', ')+' ของเดือนนี้ · สัปดาห์อื่นคงเดิม')+' · แม่แบบไม่เปลี่ยน'
+      +(!P.sync?'เปลี่ยนแค่วันนี้ แม่แบบไม่เปลี่ยน':P.sync===true?'วัน'+DTH[dw]+'ทุกสัปดาห์ในแม่แบบเปลี่ยนด้วย · วัน'+DTH[dw]+'อื่นของเดือนที่ยังตามแม่แบบจะเปลี่ยนตาม':'เปลี่ยนเฉพาะวัน'+DTH[dw]+'ที่ '+W.join(', ')+' ของทุกเดือน · สัปดาห์อื่นคงเดิม')
       +' · <a href="#" onclick="opdSlotTpl();return false;" style="color:var(--teal);">🧩 ดูแม่แบบช่องนี้</a></div>';
   }
   var sp=P.all?'all':ses;
@@ -4369,9 +4344,7 @@ function opdTplStat(y,m){
   return r;
 }
 // แพทย์ตามแม่แบบที่ควรอยู่ในช่องว่างนี้ (ไม่นับคนที่ลา)
-// ตารางรายเดือนแยกจากแม่แบบแล้ว: ไม่แสดงชื่อตามแม่แบบในช่องว่าง (ต้องกดส่งจากแม่แบบก่อน)
 function opdGhost(i,ri,ses,s){
-  return null;
   if(s[ri+'-'+ses])return null;
   var x=opdDayOf(i).x;if(x&&x[ri+'-'+ses])return null;
   var e=opdTplPick(i,ri,ses);return e&&!opdLeave(e.d,i)?e:null;
@@ -4397,7 +4370,7 @@ function opdSyncToggle(){
 var opdDragAll=false;try{opdDragAll=localStorage.getItem('ent_opd_dragall')==='1';}catch(e){}
 function opdDragToggle(){
   opdDragAll=!opdDragAll;try{localStorage.setItem('ent_opd_dragall',opdDragAll?'1':'0');}catch(e){}
-  renderOpd();toast(opdDragAll?'🔁 ลากย้าย = ทุกสัปดาห์: วันเดียวกันทุกวันในเดือนนี้ย้ายตาม (แม่แบบไม่เปลี่ยน)':'📅 ลากย้าย = เฉพาะวันนั้น: แม่แบบไม่เปลี่ยน','info');
+  renderOpd();toast(opdDragAll?'🔁 ลากย้าย = ทุกสัปดาห์: วันเดียวกันทุกสัปดาห์และแม่แบบย้ายตาม':'📅 ลากย้าย = เฉพาะวันนั้น: แม่แบบไม่เปลี่ยน','info');
 }
 function opdSyncLabel(){return opdSync?'🔗 ให้ปฏิทินเปลี่ยนตามแม่แบบ: เปิด':'🔗 ให้ปฏิทินเปลี่ยนตามแม่แบบ: ปิด';}
 function opdKeyPick(key,i){var k=key.split('|')[1].split('-');return opdTplPick(i,+k[0],k[1]);}
@@ -4447,20 +4420,17 @@ function opdSetSlots(items,label,sync){
     opdCommit(items.map(function(x){return x.i;}));
     return -1;
   }
-  // ทุกสัปดาห์ / บางสัปดาห์ = วันเดียวกันในเดือนนี้ (ตามสัปดาห์ที่เลือก) — แม่แบบไม่เปลี่ยน
-  var W=Array.isArray(sync)?sync:null,all=[],extra={};
-  items.forEach(function(x){
-    var dw=parseD(x.i).getDay();
-    opdMonthIsos(y,m).forEach(function(i){
-      if(i!==x.i&&(parseD(i).getDay()!==dw||opdIsClosed(i)||(W&&W.indexOf(opdNth(i))<0)))return;
-      all.push({i:i,k:x.k,v:x.v?{d:x.v.d,t:x.v.t||''}:null});if(i!==x.i)extra[i]=1;
+  opdAfterOne(null);
+  var ops=items.map(function(x,j){var k=x.k.split('-');return {key:keys[j],e:opdTplPick(x.i,+k[0],k[1]),v:x.v};});
+  var W=Array.isArray(sync)?sync:null;
+  return opdTplChange(keys,function(){
+    if(W){ops.forEach(function(o){opdTplSetWeeks(o.key,W,o.v);});return;}
+    ops.forEach(function(o){
+      var l=OPD.template[o.key]||(OPD.template[o.key]=[]),x=o.e?l.indexOf(o.e):-1;
+      if(x>-1){if(o.v){l[x]={d:o.v.d,w:(o.e.w||[]).slice(),t:o.v.t||''};}else l.splice(x,1);}
+      else if(o.v)l.unshift({d:o.v.d,w:[],t:o.v.t||''});
     });
-  });
-  var isos=all.map(function(x){return x.i;}).filter(function(i,j,a){return a.indexOf(i)===j;});
-  opdSnap(isos,label);
-  all.forEach(function(x){opdSetVal(x.i,x.k,x.v);});
-  opdAfterOne(null);opdCommit(isos);
-  return Object.keys(extra).filter(function(i){return !items.some(function(x){return x.i===i;});}).length;
+  },y,m,items,label,true);
 }
 // แม่แบบช่อง key: สัปดาห์ W (ว่าง = ทุกสัปดาห์) ให้เป็นแพทย์ v (null = ไม่มีใคร) — สัปดาห์อื่นคงเดิม
 function opdTplSetWeeks(key,W,v){
@@ -4515,22 +4485,21 @@ function renderOpdApply(){
       +'<div class="opd-row"><button type="button" class="chk-chip'+(!A.w.length?' on':'')+'" onclick="opdApplyWeek('+j+',0)">ทุกสัปดาห์</button>'
       +[1,2,3,4,5].map(function(n){return '<button type="button" class="chk-chip'+(A.w.indexOf(n)>-1?' on':'')+'" onclick="opdApplyWeek('+j+','+n+')">'+DTH[dw]+'ที่ '+n+' <small>('+opdNthLbl(dw,n,parseD(A.i).getFullYear(),parseD(A.i).getMonth())+')</small></button>';}).join('')+'</div></div>';
   });
-  h+='<div class="opd-mh">วัน'+'ที่ n = ครั้งที่ n ของเดือน เช่น วันจันทร์ที่ 1–7 = ที่ 1 · ตารางรายเดือนไม่เปลี่ยน</div>'
+  h+='<div class="opd-mh">วัน'+'ที่ n = ครั้งที่ n ของเดือน เช่น วันจันทร์ที่ 1–7 = ที่ 1 · วันอื่นของเดือนนี้ที่ยังตามแม่แบบเดิมจะเปลี่ยนตาม</div>'
     +'<div class="mft"><button class="bss" onclick="closeModal(\'opdModal\')" type="button">ยกเลิก</button><button class="bs" onclick="opdApplyRun()" type="button">📌 บันทึกลงแม่แบบ</button></div>';
   document.getElementById('opdModalBox').innerHTML=h;
 }
 function opdApplyRun(){
   var L=opdApplyList;if(!L.length)return;
   var dt=parseD(L[0].i),keys=L.map(function(A){return parseD(A.i).getDay()+'|'+A.k;});
-  var n=opdTplChange(keys,function(){L.forEach(function(A,j){opdTplSetWeeks(keys[j],A.w,A.v);});},dt.getFullYear(),dt.getMonth(),[],'ปรับแม่แบบ',false);
+  var n=opdTplChange(keys,function(){L.forEach(function(A,j){opdTplSetWeeks(keys[j],A.w,A.v);});},dt.getFullYear(),dt.getMonth(),[],'ปรับแม่แบบ',true);
   opdAfterItems=null;closeModal('opdModal');renderOpd();
-  toast('📌 ปรับแม่แบบแล้ว (ตารางรายเดือนไม่เปลี่ยน)','ok');
+  toast('📌 ปรับแม่แบบแล้ว'+(n?' · วันอื่นเปลี่ยนตาม '+n+' วัน':''),'ok');
 }
-function opdSyncMsg(n){return n>0?' · และอีก '+n+' วันในเดือนนี้':'';}
+function opdSyncMsg(n){return n<0?'':' · แม่แบบ'+(n?' + อีก '+n+' วัน':'')+' อัปเดตแล้ว';}
 function opdFillDay(i,replace,skipLeave){
   var res={add:0,skip:0};if(opdIsClosed(i))return res;
   if(replace&&OPD.days[i]){OPD.days[i].s={};delete OPD.days[i].x;}
-  res.add+=opdOrFillDay(i,replace);
   var x=opdDayOf(i).x||{};
   opdRooms().forEach(function(rn,ri){OPD_SES.forEach(function(ses){
     var k=ri+'-'+ses;if(opdGet(i,k)||x[k])return;
@@ -4541,33 +4510,32 @@ function opdFillDay(i,replace,skipLeave){
   opdTidy(i);return res;
 }
 function opdTplCount(){return Object.keys(OPD.template).reduce(function(a,k){return a+(OPD.template[k]||[]).length;},0);}
-function opdOrTplCount(){var c=(OPD.or&&OPD.or.c)||{};return Object.keys(c).reduce(function(a,k){return a+(c[k]||[]).length;},0);}
 function openOpdGen(){opdCancelMove(true);renderOpdGen();openModal('opdModal');}
 function renderOpdGen(){
-  var n=opdTplCount()+opdOrTplCount(),G=opdGenOpt,ml=MTH[opdMo]+' '+(opdYr+543);
-  var h='<div class="mhd"><div class="mtl">📤 ส่งแม่แบบไปตารางรายเดือน</div><button class="mcl" onclick="closeModal(\'opdModal\')" type="button">✕</button></div>'
-    +'<div class="opd-mh">ลงตาราง<b>เดือน'+ml+'</b> ทั้งเดือนตามแม่แบบประจำสัปดาห์ ('+n+' รายการ รวมแถว OR / Premium) — ตารางรายเดือนเปลี่ยนเฉพาะตอนกดส่งนี้เท่านั้น</div>';
+  var n=opdTplCount(),G=opdGenOpt,ml=MTH[opdMo]+' '+(opdYr+543);
+  var h='<div class="mhd"><div class="mtl">⚡ สร้างตารางอัตโนมัติ</div><button class="mcl" onclick="closeModal(\'opdModal\')" type="button">✕</button></div>'
+    +'<div class="opd-mh">ลงตาราง<b>เดือน'+ml+'</b> ทั้งเดือนตามแม่แบบประจำสัปดาห์ ('+n+' รายการ)</div>';
   if(!n){
     h+='<div class="opd-warn">ยังไม่มีแม่แบบ — กำหนดที่แท็บ "🧩 แม่แบบประจำสัปดาห์" หรือกด "ใช้ตารางเดือนนี้เป็นแม่แบบ" จากเดือนที่จัดไว้แล้ว</div>'
       +'<div class="mft"><button class="bs" onclick="closeModal(\'opdModal\');opdTab(\'tpl\')" type="button">ไปที่แม่แบบ</button></div>';
   }else{
-    h+='<label class="opd-opt'+(G.mode==='fill'?' on':'')+'" onclick="opdGenOpt.mode=\'fill\';renderOpdGen()"><input type="radio" name="opdGm"'+(G.mode==='fill'?' checked':'')+'>เติมเฉพาะช่องที่ยังว่าง (แนะนำ)<small>ช่องและแถว OR ที่จัดไว้แล้วจะไม่ถูกแตะ</small></label>'
-      +'<label class="opd-opt'+(G.mode==='replace'?' on':'')+'" onclick="opdGenOpt.mode=\'replace\';renderOpdGen()"><input type="radio" name="opdGm"'+(G.mode==='replace'?' checked':'')+'>ทับทั้งเดือนตามแม่แบบล่าสุด<small>ที่แก้ไว้ในเดือนนี้จะถูกแทนที่ (วันหยุดที่ตั้งไว้ยังอยู่)</small></label>'
+    h+='<label class="opd-opt'+(G.mode==='fill'?' on':'')+'" onclick="opdGenOpt.mode=\'fill\';renderOpdGen()"><input type="radio" name="opdGm"'+(G.mode==='fill'?' checked':'')+'>เติมเฉพาะช่องที่ยังว่าง (แนะนำ)<small>ช่องที่จัดไว้แล้วจะไม่ถูกแตะ</small></label>'
+      +'<label class="opd-opt'+(G.mode==='replace'?' on':'')+'" onclick="opdGenOpt.mode=\'replace\';renderOpdGen()"><input type="radio" name="opdGm"'+(G.mode==='replace'?' checked':'')+'>ล้างทั้งเดือนแล้วสร้างใหม่<small>ช่องที่แก้ไว้เองจะหาย (วันหยุดที่ตั้งไว้ยังอยู่)</small></label>'
       +'<div class="opd-row"><button type="button" class="chk-chip'+(G.leave?' on':'')+'" onclick="opdGenOpt.leave=!opdGenOpt.leave;renderOpdGen()">🏖️ ข้ามวันที่แพทย์ลา (จากเมนูวันลาแพทย์)</button></div>'
       +'<div class="opd-info">💡 ตั้งวันหยุดนักขัตฤกษ์ก่อนได้ โดยแตะที่วันที่ในปฏิทิน — วันหยุดจะถูกข้าม · ถ้าผลไม่ถูกใจกด "↩️ เลิกทำ" ได้ทันที</div>'
-      +'<div class="mft"><button class="bss" onclick="closeModal(\'opdModal\')" type="button">ยกเลิก</button><button class="bs" onclick="opdRunGen()" type="button">📤 ส่งไปตาราง'+ml+'</button></div>';
+      +'<div class="mft"><button class="bss" onclick="closeModal(\'opdModal\')" type="button">ยกเลิก</button><button class="bs" onclick="opdRunGen()" type="button">⚡ สร้างตาราง'+ml+'</button></div>';
   }
   document.getElementById('opdModalBox').innerHTML=h;
 }
 function opdRunGen(){
-  var isos=opdMonthIsos(opdYr,opdMo),snap=opdSnap(isos,'ส่งแม่แบบไป '+MTH[opdMo]);
+  var isos=opdMonthIsos(opdYr,opdMo),snap=opdSnap(isos,'สร้างตารางอัตโนมัติ '+MTH[opdMo]);
   var add=0,skip=0;
   isos.forEach(function(i){var r=opdFillDay(i,opdGenOpt.mode==='replace',opdGenOpt.leave);add+=r.add;skip+=r.skip;});
   var changed=isos.filter(function(i){return (OPD.days[i]?JSON.stringify(OPD.days[i]):null)!==snap.days[i];});
   closeModal('opdModal');
-  if(!changed.length){opdUndoStack.pop();renderOpd();toast('ตารางรายเดือนตรงกับแม่แบบอยู่แล้ว / ไม่มีช่องว่างให้เติม'+(skip?' (ข้าม '+skip+' ช่วงเพราะแพทย์ลา)':''),'info');return;}
+  if(!changed.length){opdUndoStack.pop();renderOpd();toast('ไม่มีช่องว่างให้เติมแล้ว'+(skip?' (ข้าม '+skip+' ช่วงเพราะแพทย์ลา)':''),'info');return;}
   opdCommit(changed);
-  toast('📤 ส่งไปตารางรายเดือนแล้ว '+add+' ช่อง'+(skip?' · ข้าม '+skip+' ช่วงเพราะแพทย์ลา':''),'ok');
+  toast('⚡ ลงตารางแล้ว '+add+' ช่วง'+(skip?' · ข้าม '+skip+' ช่วงเพราะแพทย์ลา':''),'ok');
 }
 
 // ช่องในปฏิทิน → แม่แบบ (ทุกสัปดาห์) · ใส่ไว้บนสุดของช่องนั้นเพื่อให้มาก่อนคนอื่น
@@ -4606,7 +4574,8 @@ function renderOpdTpl(){
   var st=opdTplStat(opdYr,opdMo),df=st.total-st.match;
   document.getElementById('opdTplLink').innerHTML='<div class="cal-mnav"><button class="cnbtn" onclick="opdNav(-1)" type="button">‹</button><div class="cal-mt" style="min-width:130px;font-size:15px;">'+ml+'</div><button class="cnbtn" onclick="opdNav(1)" type="button">›</button></div>'
     +'<span class="sp">'+(opdTplCount()?'ปฏิทินเดือนนี้ตรงแม่แบบ <b class="n">'+st.match+'/'+st.total+'</b> ช่วง'+(df?' · <b style="color:var(--red)">ต่าง '+df+' ช่วง</b>':' ✅'):'ยังไม่มีแม่แบบ — แตะช่องด้านล่างเพื่อเริ่ม หรือใช้ปฏิทินที่จัดไว้ใน ⚙️ เครื่องมืออื่น')+'</span>'
-    +(opdTplCount()?'<button class="bs" onclick="openOpdGen()" type="button">📤 ส่งไปตารางรายเดือน'+esc(ml)+'</button>':'');
+    +'<button type="button" class="bss'+(opdSync?' on':'')+'" onclick="opdSyncToggle()" title="เปิด = แก้แม่แบบแล้ววันที่ยังเป็นตามแม่แบบในเดือนนี้เปลี่ยนตามทันที">'+(opdSync?'🔗 ปฏิทินเปลี่ยนตาม: เปิด':'🔗 ปฏิทินเปลี่ยนตาม: ปิด')+'</button>'
+    +(opdTplCount()?'<button class="bs" onclick="openOpdGen()" type="button">⚡ ลงเดือนนี้ตามแม่แบบ</button>':'');
   // หัวตาราง: วัน + วันที่จริงของเดือนที่เลือก + แบ่ง เช้า | บ่าย เหมือนปฏิทินรายเดือน
   var h='<div class="ot-wrap"><table class="ot ot-pdf ot-tp"><thead><tr><th class="dn-h" style="width:96px;"></th>'
     +[1,2,3,4,5].map(function(dw){
@@ -4670,7 +4639,7 @@ function renderOpdTpl(){
     h+='</tr>';
   });
   document.getElementById('opdTplGrid').innerHTML=h+'</tbody></table></div>';
-  document.getElementById('opdTplPrevT').textContent='ตารางรายเดือน'+ml+' (ตอนนี้)';
+  document.getElementById('opdTplPrevT').textContent='ผลในปฏิทินเดือน'+ml;
   var pv=document.getElementById('opdTplPrev');pv.className='opd-ro';
   pv.innerHTML='<div class="opd-ro-sc">'+opdCalHTML(opdYr,opdMo)+'</div>';
 }
@@ -4701,7 +4670,7 @@ function opdLearnAsk(){
   if(!confirm('ส่งปฏิทินเดือน'+ml+'ไปสร้างแม่แบบใหม่?\n\nแม่แบบประจำสัปดาห์เดิมจะถูกแทนที่ทั้งหมด ตามที่เห็นในปฏิทินเดือนนี้ (ใครออกวันไหน ห้องไหน สัปดาห์ที่เท่าไหร่)\nวันที่แพทย์ลาแล้วมีคนแทน จะยังเป็นแพทย์เดิมในแม่แบบ · กด "↩️ เลิกทำ" ได้'))return;
   opdSnap([],'ส่งปฏิทิน'+ml+'ไปสร้างแม่แบบ',true);
   OPD.template=tpl;opdMark('template');renderOpd();
-  toast('✅ สร้างแม่แบบใหม่จากปฏิทินเดือน'+ml+'แล้ว ('+opdTplCount()+' รายการ) — เดือนถัดไปกด "📥 รับจากแม่แบบ" ได้เลย','ok');
+  toast('✅ สร้างแม่แบบใหม่จากปฏิทินเดือน'+ml+'แล้ว ('+opdTplCount()+' รายการ) — เดือนถัดไปกด "⚡ สร้างอัตโนมัติ" ได้เลย','ok');
 }
 function opdTplClear(){
   if(!opdTplCount()||!confirm('ล้างแม่แบบทั้งหมด?'))return;
@@ -4743,7 +4712,7 @@ function renderOpdTplModal(){
       return '<button type="button" class="opd-db'+(on?' on':'')+'" style="--dc:'+d.color+'" onclick="opdTplPickDoc(\''+d.id+'\')"><span class="d-dot" style="background:'+d.color+'"></span>'+opdDocHTML(d)+(has?'<span class="tp">อยู่ในช่องนี้</span>':'')+'</button>';
     }).join('')+'</div>';
   var ml=MTH[opdMo]+' '+(opdYr+543);
-  h+='<div class="opd-mh" style="margin:0 0 10px;">แก้แม่แบบอย่างเดียว — ตารางรายเดือนยังไม่เปลี่ยน จนกว่าจะกด <b>📤 ส่งไปตารางรายเดือน</b></div>'
+  h+='<div class="opd-mh" style="margin:0 0 10px;">'+(opdSync?'🔗 ปฏิทินเดือน'+esc(ml)+'เปลี่ยนตามทันที (วันที่แก้เป็นคนอื่นไว้แล้วไม่แตะ · ข้ามวันที่แพทย์ลา) · กด "↩️ เลิกทำ" ในหน้าปฏิทินได้':'🔗 ปิดอยู่: แก้แม่แบบอย่างเดียว ปฏิทินเดือน'+esc(ml)+'ไม่เปลี่ยน')+'</div>'
     +'<div class="mft"><button class="bss" onclick="opdTplGo('+p[0]+','+kk[0]+',\''+kk[1]+'\')" type="button">📅 ดูในปฏิทิน</button>'
     +(ed?'<button class="bss" onclick="opdTplEdit('+N.x+')" type="button">ยกเลิก</button><button class="bs" onclick="opdTplAdd()" type="button">💾 บันทึกการแก้ไข</button>'
       :'<button class="bs" onclick="closeModal(\'opdModal\')" type="button">เสร็จ</button>')+'</div>';
