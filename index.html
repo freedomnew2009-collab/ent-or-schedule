@@ -3384,16 +3384,27 @@ function opdOrEnsure(){if(!OPD.or)OPD.or={rows:OPD_OR_ROWS.slice(),c:{}};if(!OPD
 function opdOrNames(e){return (e.d||[]).map(function(id){var d=opdDoc(id);return d?opdShort(d.name):'?';}).join('+');}
 // ตาราง OR: interactive = แตะแก้ได้ (แท็บแม่แบบ) · ไม่งั้นแสดง/พิมพ์
 // OR ของวันที่ i แถว r: ที่เปลี่ยนเฉพาะวันนั้น (own) หรือตามแม่แบบ
-function opdOrTpl(i,r){
+// ses = 'am'/'pm' → เฉพาะช่วงนั้น (รายการที่ไม่ระบุช่วง e.s = ทั้งวัน) · ไม่ส่ง = ทุกช่วงรวมกัน
+function opdOrTpl(i,r,ses){
   var dt=parseD(i),nth=Math.ceil(dt.getDate()/7),list=((OPD.or&&OPD.or.c)||{})[dt.getDay()+'|'+r]||[],ids=[],t='';
-  list.forEach(function(e){if(!e.w||!e.w.length||e.w.indexOf(nth)>-1){(e.d||[]).forEach(function(x){if(ids.indexOf(x)<0)ids.push(x);});if(e.t&&!t)t=e.t;}});
+  list.forEach(function(e){if((!ses||!e.s||e.s===ses)&&(!e.w||!e.w.length||e.w.indexOf(nth)>-1)){(e.d||[]).forEach(function(x){if(ids.indexOf(x)<0)ids.push(x);});if(e.t&&!t)t=e.t;}});
   return {d:ids,t:t,own:0};
 }
-function opdOrDay(i,r){
-  var o=(OPD.days[i]||{}).or;
-  if(o&&o[r]!=null)return {d:o[r].slice(),t:'',own:1};
-  return opdOrTpl(i,r);
+// เปลี่ยนเฉพาะวัน: days[i].or[r] = [id] (ทั้งวัน) หรือ {am:[id],pm:[id]} (แยกช่วง — ช่วงที่ไม่มี = ตามแม่แบบ)
+// ses ไม่ส่ง = รวมเช้า+บ่าย · split = เช้ากับบ่ายไม่เหมือนกัน
+function opdOrDay(i,r,ses){
+  if(!ses){
+    var a=opdOrDay(i,r,'am'),b=opdOrDay(i,r,'pm'),d=a.d.slice();
+    b.d.forEach(function(x){if(d.indexOf(x)<0)d.push(x);});
+    return {d:d,t:a.t||b.t,own:a.own||b.own,split:!opdIdsEq(a.d,b.d),am:a,pm:b};
+  }
+  var o=(OPD.days[i]||{}).or,v=o&&o[r];
+  if(Array.isArray(v))return {d:v.slice(),t:'',own:1};
+  if(v&&v[ses]!=null)return {d:v[ses].slice(),t:'',own:1};
+  return opdOrTpl(i,r,ses);
 }
+function opdIdsEq(a,b){return JSON.stringify(a.slice().sort())===JSON.stringify(b.slice().sort());}
+function opdSesLbl(ses){return ses==='am'?'เช้า':ses==='pm'?'บ่าย':'ทั้งวัน';}
 function opdOrIdsTxt(ids){return ids.length?ids.map(function(x){var d=opdDoc(x);return d?opdShort(d.name):'?';}).join('+'):'งด';}
 // interactive: 'tpl' = แก้แม่แบบ (แท็บแม่แบบ) · 'day' = แก้รายวัน (หน้าเดือน) · false = แสดง/พิมพ์
 function opdOrHTML(y,m,interactive){
@@ -3412,11 +3423,11 @@ function opdOrHTML(y,m,interactive){
       list.forEach(function(e){
         var d0=opdDoc((e.d||[])[0]);
         h+='<div class="wk-e" style="--dc:'+(d0?d0.color:'#888')+'"><div class="wk-e1"><b>'+esc(opdOrNames(e))+'</b>'+(e.t?'<em>'+esc(e.t)+'</em>':'')+'</div>'
-          +'<div class="wk-e2">'+esc(opdWeeksTxtM(e.w,dw,y,m))+'</div></div>';
+          +'<div class="wk-e2">'+(e.s?opdSesLbl(e.s)+' · ':'')+esc(opdWeeksTxtM(e.w,dw,y,m))+'</div></div>';
       });
       ex.forEach(function(i){
-        var ids=opdOrDay(i,r).d,d0=opdDoc(ids[0]);
-        h+='<div class="wk-e wk-ex" style="--dc:'+(d0?d0.color:'#A6392A')+'"><div class="wk-e1"><b>'+parseD(i).getDate()+' '+MS[m]+': '+esc(opdOrIdsTxt(ids))+'</b></div><div class="wk-e2">เปลี่ยนเฉพาะวันนั้น</div></div>';
+        var v=opdOrDay(i,r),ids=v.d,d0=opdDoc(ids[0]);
+        h+='<div class="wk-e wk-ex" style="--dc:'+(d0?d0.color:'#A6392A')+'"><div class="wk-e1"><b>'+parseD(i).getDate()+' '+MS[m]+': '+esc(v.split?'เช้า '+opdOrIdsTxt(v.am.d)+' / บ่าย '+opdOrIdsTxt(v.pm.d):opdOrIdsTxt(ids))+'</b></div><div class="wk-e2">เปลี่ยนเฉพาะวันนั้น</div></div>';
       });
       h+='</div>';
     }
@@ -3424,21 +3435,26 @@ function opdOrHTML(y,m,interactive){
   return h+'</div>';
 }
 var opdOrDayCur=null;
-function opdOpenOrDay(dw,r){opdOrDayCur={dw:dw,r:r,i:null};renderOpdOrDay();openModal('opdModal');}
-function opdOpenOrDayAt(i,r){opdOrDayCur={dw:parseD(i).getDay(),r:r,i:i};renderOpdOrDay();openModal('opdModal');}
+function opdOpenOrDay(dw,r){opdOrDayCur={dw:dw,r:r,i:null,s:null};renderOpdOrDay();openModal('opdModal');}
+function opdOpenOrDayAt(i,r,ses){var v=opdOrDay(i,r);opdOrDayCur={dw:parseD(i).getDay(),r:r,i:i,s:ses||(v.split?'am':null)};renderOpdOrDay();openModal('opdModal');}
+function opdOrDayTxt(v){return v.split?'เช้า '+opdOrIdsTxt(v.am.d)+' · บ่าย '+opdOrIdsTxt(v.pm.d):opdOrIdsTxt(v.d);}
 function renderOpdOrDay(){
   var O=opdOrDayCur,isos=opdMonthIsos(opdYr,opdMo).filter(function(i){return parseD(i).getDay()===O.dw;});
   var h='<div class="mhd"><div class="mtl">🏥 '+esc(opdOrRows()[O.r])+' · วัน'+DTH[O.dw]+' · '+MTH[opdMo]+' '+(opdYr+543)+'</div><button class="mcl" onclick="closeModal(\'opdModal\')" type="button">✕</button></div>'
     +'<div class="opd-mh">แตะวันที่เพื่อเปลี่ยน<b>เฉพาะวันนั้น</b> — แม่แบบไม่เปลี่ยน · แก้ทุกสัปดาห์ได้ที่แท็บ 🧩 แม่แบบ</div>';
   isos.forEach(function(i){
     var dt=parseD(i),cl=opdIsClosed(i),v=opdOrDay(i,O.r),on=O.i===i;
-    h+='<div class="opd-ap'+(on?' on':'')+'" style="'+(cl?'opacity:.55;':'cursor:pointer;')+(on?'border-color:var(--teal);':'')+'"'+(cl?'':' onclick="if(event.target.closest(\'button\'))return;opdOrDayCur.i=opdOrDayCur.i===\''+i+'\'?null:\''+i+'\';renderOpdOrDay()"')+'>'
-      +'<b>'+opdFmt(i)+'</b> · '+(cl?'วันหยุด':'<b>'+esc(opdOrIdsTxt(v.d))+'</b>'+(v.own?' <span class="os-tp">เปลี่ยนเฉพาะวันนี้</span>':' <span style="color:var(--t3);font-size:11px;">ตามแม่แบบ</span>'));
+    h+='<div class="opd-ap'+(on?' on':'')+'" style="'+(cl?'opacity:.55;':'cursor:pointer;')+(on?'border-color:var(--teal);':'')+'"'+(cl?'':' onclick="if(event.target.closest(\'button\'))return;opdOrDayCur.s=null;opdOrDayCur.i=opdOrDayCur.i===\''+i+'\'?null:\''+i+'\';if(opdOrDayCur.i&&opdOrDay(opdOrDayCur.i,opdOrDayCur.r).split)opdOrDayCur.s=\'am\';renderOpdOrDay()"')+'>'
+      +'<b>'+opdFmt(i)+'</b> · '+(cl?'วันหยุด':'<b>'+esc(opdOrDayTxt(v))+'</b>'+(v.own?' <span class="os-tp">เปลี่ยนเฉพาะวันนี้</span>':' <span style="color:var(--t3);font-size:11px;">ตามแม่แบบ</span>'));
     if(on){
+      var S=O.s;if(S)v=opdOrDay(i,O.r,S);
+      h+='<div class="opd-row" style="margin:8px 0 0;">'+[null,'am','pm'].map(function(x){
+        return '<button type="button" class="chk-chip'+(S===x?' on':'')+'" onclick="opdOrDayCur.s='+(x?'\''+x+'\'':'null')+';renderOpdOrDay()">'+opdSesLbl(x)+(x?' <small>'+esc(opdSesTime(x)||'')+'</small>':'')+'</button>';
+      }).join('')+'</div>';
       h+='<div class="opd-dg" style="margin-top:8px;">'+OPD.doctors.map(function(d){
         var sel=v.d.indexOf(d.id)>-1;
         return '<button type="button" class="opd-db'+(sel?' on':'')+'" style="--dc:'+d.color+'" onclick="opdOrDaySet(\''+i+'\',\''+d.id+'\')"><span class="d-dot" style="background:'+d.color+'"></span>'+opdDocHTML(d)+(sel?'<span class="tp">✓</span>':'')+'</button>';
-      }).join('')+'</div><div class="opd-row" style="margin:0;"><button type="button" class="bss" onclick="opdOrDaySet(\''+i+'\',\'-\')">🚫 งดวันนี้</button>'
+      }).join('')+'</div><div class="opd-row" style="margin:0;"><button type="button" class="bss" onclick="opdOrDaySet(\''+i+'\',\'-\')">🚫 งด'+(S?'ช่วง'+opdSesLbl(S):'วันนี้')+'</button>'
         +(v.own?'<button type="button" class="bss" onclick="opdOrDaySet(\''+i+'\',null)">↩️ กลับไปตามแม่แบบ</button>':'')+'</div>';
     }
     h+='</div>';
@@ -3447,15 +3463,26 @@ function renderOpdOrDay(){
   document.getElementById('opdModalBox').innerHTML=h;
 }
 // id = สลับแพทย์คนนั้น · '-' = งดวันนั้น · null = กลับไปตามแม่แบบ
+// ช่วงที่เลือก (opdOrDayCur.s): null = ทั้งวัน (เช้า+บ่ายเหมือนกัน) · 'am'/'pm' = เฉพาะช่วงนั้น
 function opdOrDaySet(i,id){
-  var r=opdOrDayCur.r,cur=opdOrDay(i,r).d,nx;
+  var r=opdOrDayCur.r,S=opdOrDayCur.s,cur=opdOrDay(i,r,S).d,nx;
   if(id===null)nx=null;else if(id==='-')nx=[];
   else{nx=cur.slice();var x=nx.indexOf(id);if(x>-1)nx.splice(x,1);else nx.push(id);}
-  var tp=opdOrTpl(i,r).d;
-  if(nx&&JSON.stringify(nx.slice().sort())===JSON.stringify(tp.slice().sort()))nx=null; // เท่ากับแม่แบบ = ไม่ต้องเก็บ
   opdSnap([i],'OR '+opdFmt(i));
-  var d=OPD.days[i]||(OPD.days[i]={});
-  if(nx){(d.or||(d.or={}))[r]=nx;}else if(d.or){delete d.or[r];if(!Object.keys(d.or).length)delete d.or;}
+  var d=OPD.days[i]||(OPD.days[i]={}),o=d.or||(d.or={}),v;
+  if(!S){
+    // เท่ากับแม่แบบทั้งเช้าและบ่าย = ไม่ต้องเก็บ
+    if(nx&&opdIdsEq(nx,opdOrTpl(i,r,'am').d)&&opdIdsEq(nx,opdOrTpl(i,r,'pm').d))nx=null;
+    v=nx;
+  }else{
+    var p=o[r],am=Array.isArray(p)?p.slice():p&&p.am,pm=Array.isArray(p)?p.slice():p&&p.pm;
+    if(S==='am')am=nx;else pm=nx;
+    if(am&&opdIdsEq(am,opdOrTpl(i,r,'am').d))am=null;
+    if(pm&&opdIdsEq(pm,opdOrTpl(i,r,'pm').d))pm=null;
+    v=am&&pm&&opdIdsEq(am,pm)?am:(am||pm)?{}:null;
+    if(v&&!Array.isArray(v)){if(am)v.am=am;if(pm)v.pm=pm;}
+  }
+  if(v)o[r]=v;else{delete o[r];if(!Object.keys(o).length)delete d.or;}
   opdTidy(i);opdCommit([i]);renderOpdOrDay();
 }
 function opdWeeksTxtM(w,dw,y,m){
@@ -3463,19 +3490,23 @@ function opdWeeksTxtM(w,dw,y,m){
   var ws=w.slice().sort(),ds=ws.map(function(n){return opdNthDate(dw,n,y,m);}).filter(Boolean);
   return 'สัปดาห์ที่ '+ws.join(', ')+(ds.length?' ('+ds.join(', ')+' '+MS[m]+')':'');
 }
-var opdOrCur=null,opdOrNew={d:[],w:[],t:''};
-function opdOpenOr(dw,r){opdOrCur={dw:dw,r:r};opdOrNew={d:[],w:[],t:''};renderOpdOrModal();openModal('opdModal');}
+var opdOrCur=null,opdOrNew={d:[],w:[],t:'',s:''};
+// ses = 'am'/'pm' แตะจากคอลัมน์เช้า/บ่าย · ไม่ส่ง = ทั้งวัน
+function opdOpenOr(dw,r,ses){opdOrCur={dw:dw,r:r};opdOrNew={d:[],w:[],t:'',s:ses||''};renderOpdOrModal();openModal('opdModal');}
 function renderOpdOrModal(){
   var O=opdOrCur,key=O.dw+'|'+O.r,list=((OPD.or&&OPD.or.c)||{})[key]||[],N=opdOrNew;
   var h='<div class="mhd"><div class="mtl">🏥 '+esc(opdOrRows()[O.r])+' · วัน'+DTH[O.dw]+'</div><button class="mcl" onclick="closeModal(\'opdModal\')" type="button">✕</button></div>';
   h+=list.length?list.map(function(e,x){
-    return '<div class="ot-li"><b>'+esc(opdOrNames(e))+'</b><span>'+esc(opdWeeksTxtM(e.w,O.dw,opdYr,opdMo))+(e.t?' · '+esc(e.t):'')+'</span><button class="bsr" onclick="opdOrDel('+x+')" type="button">ลบ</button></div>';
+    return '<div class="ot-li"><b>'+esc(opdOrNames(e))+'</b><span>'+opdSesLbl(e.s)+' · '+esc(opdWeeksTxtM(e.w,O.dw,opdYr,opdMo))+(e.t?' · '+esc(e.t):'')+'</span><button class="bsr" onclick="opdOrDel('+x+')" type="button">ลบ</button></div>';
   }).join(''):'<div class="opd-info">ยังไม่มีแพทย์ในช่องนี้</div>';
   h+='<div class="div"></div><div class="opd-sec">＋ เพิ่ม — เลือกแพทย์ได้หลายคน (ผ่าตัดร่วมกัน)</div><div class="opd-dg">'
     +OPD.doctors.map(function(d){
       var on=N.d.indexOf(d.id)>-1;
       return '<button type="button" class="opd-db'+(on?' on':'')+'" style="--dc:'+d.color+'" onclick="opdOrPick(\''+d.id+'\')"><span class="d-dot" style="background:'+d.color+'"></span>'+opdDocHTML(d)+(on?'<span class="tp">✓</span>':'')+'</button>';
     }).join('')+'</div>';
+  h+='<div class="opd-sec">ช่วงเวลา</div><div class="opd-row">'+['','am','pm'].map(function(x){
+    return '<button type="button" class="chk-chip'+(N.s===x?' on':'')+'" onclick="opdOrNew.s=\''+x+'\';renderOpdOrModal()">'+opdSesLbl(x)+(x?' <small>'+esc(opdSesTime(x)||'')+'</small>':'')+'</button>';
+  }).join('')+'</div>';
   h+='<div class="opd-sec">สัปดาห์ไหนของเดือน</div><div class="opd-row"><button type="button" class="chk-chip'+(!N.w.length?' on':'')+'" onclick="opdOrWeek(0)">ทุกสัปดาห์</button>'
     +[1,2,3,4,5].map(function(n){return '<button type="button" class="chk-chip'+(N.w.indexOf(n)>-1?' on':'')+'" onclick="opdOrWeek('+n+')">ที่ '+n+' <small>('+opdNthLbl(O.dw,n,opdYr,opdMo)+')</small></button>';}).join('')+'</div>';
   h+='<div class="fg"><label class="fl">หมายเหตุ (ถ้ามี)</label><input class="fi" id="opdOrT" value="'+esc(N.t)+'" placeholder="เช่น เคสใหญ่, นอกเวลา" oninput="opdOrNew.t=this.value"></div>';
@@ -3490,8 +3521,9 @@ function opdOrWeek(n){
 function opdOrAdd(){
   var N=opdOrNew;if(!N.d.length){toast('⚠️ เลือกแพทย์ก่อน','warn');return;}
   var O=opdOrEnsure(),key=opdOrCur.dw+'|'+opdOrCur.r;
-  (O.c[key]||(O.c[key]=[])).push({d:N.d.slice(),w:N.w.slice(),t:(N.t||'').trim()});
-  opdMark('or');opdOrNew={d:[],w:[],t:''};renderOpdOrModal();renderOpd();toast('✅ เพิ่มลงตาราง OR แล้ว','ok');
+  var e={d:N.d.slice(),w:N.w.slice(),t:(N.t||'').trim()};if(N.s)e.s=N.s;
+  (O.c[key]||(O.c[key]=[])).push(e);
+  opdMark('or');opdOrNew={d:[],w:[],t:'',s:N.s};renderOpdOrModal();renderOpd();toast('✅ เพิ่มลงตาราง OR แล้ว','ok');
 }
 function opdOrDel(x){
   var O=opdOrEnsure(),key=opdOrCur.dw+'|'+opdOrCur.r,l=O.c[key]||[];
@@ -3797,12 +3829,17 @@ function opdCalOrRows(){
 function opdCellOrHTML(i){
   var h='';
   opdCalOrRows().forEach(function(R){
-    var v=opdOrDay(i,R.r),ids=v.d.filter(function(x){return opdDoc(x);}),d0=ids.length&&opdDoc(ids[0]),f=opdFocus,hit=f&&ids.indexOf(f)>-1;
+    var V=opdOrDay(i,R.r),f=opdFocus;
+    // เช้ากับบ่ายเหมือนกัน = ช่องเดียวเต็มแถว · ต่างกัน = แยก เช้า | บ่าย
+    var btn=function(v,ses){
+      var ids=v.d.filter(function(x){return opdDoc(x);}),d0=ids.length&&opdDoc(ids[0]),hit=f&&ids.indexOf(f)>-1;
+      return '<button type="button" class="os '+(ses||'span')+' oc-x'+(ids.length?' fill':' empty')+(f?(hit?' hl':' dim'):'')+'"'+(d0?' style="--dc:'+d0.color+'"':'')+' onclick="opdOpenOrDayAt(\''+i+'\','+R.r+(ses?',\''+ses+'\'':'')+')" title="'+esc(R.name)+(ses?' · '+opdSesLbl(ses):'')+(v.own?' · เปลี่ยนเฉพาะวันนี้':ids.length?' · ตามแม่แบบ':' · แตะเพื่อเพิ่มแพทย์วันนี้')+'">'
+        +'<small class="oc-xl">'+esc(R.name)+(ses?' · '+opdSesLbl(ses):'')+'</small>'
+        +'<span class="os-n">'+(ids.length?ids.map(function(x){var d=opdDoc(x),lv=opdLeave(x,i),n=esc(opdShort(d.name));return '<span>'+(lv?'<s>'+n+'</s>':n)+'</span>';}).join('<span>&nbsp;+&nbsp;</span>'):'–')+'</span>'
+        +(v.own?'<span class="os-tp">เฉพาะวันนี้</span>':'')+'</button>';
+    };
     h+='<div class="or orx '+R.cls+'"><span class="or-n" title="'+esc(R.name)+'">'+R.b+'</span>'
-      +'<button type="button" class="os span oc-x'+(ids.length?' fill':' empty')+(f?(hit?' hl':' dim'):'')+'"'+(d0?' style="--dc:'+d0.color+'"':'')+' onclick="opdOpenOrDayAt(\''+i+'\','+R.r+')" title="'+esc(R.name)+(v.own?' · เปลี่ยนเฉพาะวันนี้':ids.length?' · ตามแม่แบบ':' · แตะเพื่อเพิ่มแพทย์วันนี้')+'">'
-      +'<small class="oc-xl">'+esc(R.name)+'</small>'
-      +'<span class="os-n">'+(ids.length?ids.map(function(x){var d=opdDoc(x),lv=opdLeave(x,i),n=esc(opdShort(d.name));return '<span>'+(lv?'<s>'+n+'</s>':n)+'</span>';}).join('<span>&nbsp;+&nbsp;</span>'):'–')+'</span>'
-      +(v.own?'<span class="os-tp">เฉพาะวันนี้</span>':'')+'</button></div>';
+      +(V.split?btn(V.am,'am')+btn(V.pm,'pm'):btn(V))+'</div>';
   });
   return h;
 }
@@ -4587,12 +4624,17 @@ function renderOpdTpl(){
   var C=(OPD.or&&OPD.or.c)||{};
   opdOrRows().forEach(function(rn,r){
     h+='<tr class="ot-or"><td class="dn" onclick="opdOrRowName('+r+')" title="แตะเพื่อเปลี่ยนชื่อ/ลบแถว" style="cursor:pointer;"><span class="ot-rn or">'+esc(rn)+'</span></td>';
+    // ทั้งวัน (ไม่ระบุช่วง) แสดงเต็มความกว้าง · ที่ระบุช่วงแยกคอลัมน์ เช้า | บ่าย เหมือนแถวห้องตรวจ
     [1,2,3,4,5].forEach(function(dw){
-      var list=C[dw+'|'+r]||[];
-      h+='<td onclick="opdOpenOr('+dw+','+r+')">'+list.map(function(e){
+      var list=C[dw+'|'+r]||[],col={all:'',am:'',pm:''};
+      list.forEach(function(e){
         var d0=opdDoc((e.d||[])[0]);
-        return '<span class="ot-e" style="--dc:'+(d0?d0.color:'#888')+';cursor:pointer;">'+esc(opdOrNames(e))+(e.t?' <span class="os-t">'+esc(e.t)+'</span>':'')+(e.w&&e.w.length?'<i>'+esc(opdWeeksTxtM(e.w,dw,opdYr,opdMo))+'</i>':'')+'</span>';
-      }).join('')+'<span class="ot-add'+(list.length?' sm':'')+'">＋</span></td>';
+        col[e.s||'all']+='<span class="ot-e'+(e.s?'':' all')+'" onclick="event.stopPropagation();opdOpenOr('+dw+','+r+(e.s?',\''+e.s+'\'':'')+')" style="--dc:'+(d0?d0.color:'#888')+';cursor:pointer;">'+esc(opdOrNames(e))+(e.t?' <span class="os-t">'+esc(e.t)+'</span>':'')+(e.s?'':' <span class="os-ad">ทั้งวัน</span>')+(e.w&&e.w.length?'<i>'+esc(opdWeeksTxtM(e.w,dw,opdYr,opdMo))+'</i>':'')+'</span>';
+      });
+      h+='<td class="tp-c">'+(col.all?'<div class="tp-all">'+col.all+'</div>':'')+'<div class="tp-2">'
+        +OPD_SES.map(function(ses){
+          return '<div class="tp-s '+ses+'" onclick="opdOpenOr('+dw+','+r+',\''+ses+'\')" title="'+opdSesLbl(ses)+' '+esc(opdSesTime(ses)||'')+' — แตะเพื่อเพิ่ม/แก้">'+col[ses]+'<span class="ot-add'+(col[ses]||col.all?' sm':'')+'">＋</span></div>';
+        }).join('')+'</div></td>';
     });
     h+='</tr>';
   });

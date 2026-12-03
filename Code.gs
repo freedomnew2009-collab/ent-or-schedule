@@ -533,7 +533,9 @@ function opdDiff(old, items) {
   const ses = s => s === 'am' ? 'เช้า' : s === 'pm' ? 'บ่าย' : s;
   const slotName = k => { const p = String(k).split('-'); return (rooms[+p[0]] || ('ห้อง ' + (+p[0] + 1))) + ' ' + ses(p[1]); };
   const tplWho = list => (list || []).map(e => dn(e.d) + (e.t ? ' (' + e.t + ')' : '') + (e.w && e.w.length ? ' [สัปดาห์ ' + e.w.join(',') + ']' : '')).join(' / ') || '–';
-  const orWho = list => (list || []).map(e => ((e.d || []).map(dn).join('+') || 'งด') + (e.w && e.w.length ? ' [สัปดาห์ ' + e.w.join(',') + ']' : '')).join(' / ') || '–';
+  const orWho = list => (list || []).map(e => (e.s === 'am' ? 'เช้า ' : e.s === 'pm' ? 'บ่าย ' : '') + ((e.d || []).map(dn).join('+') || 'งด') + (e.w && e.w.length ? ' [สัปดาห์ ' + e.w.join(',') + ']' : '')).join(' / ') || '–';
+  const orIds = v => (v || []).map(dn).join('+') || 'งด';
+  const orDayWho = v => Array.isArray(v) || !v ? orIds(v) : ['am', 'pm'].filter(s => v[s]).map(s => (s === 'am' ? 'เช้า ' : 'บ่าย ') + orIds(v[s])).join(' / ');
   const mapDiff = (A, B, name, who) => {
     const ch = [];
     const keys = Object.keys(A || {}).concat(Object.keys(B || {})).filter((k, i, a) => a.indexOf(k) === i);
@@ -577,7 +579,7 @@ function opdDiff(old, items) {
       if ((x.c || '') !== (y.c || '')) ch.push('วันหยุด: ' + (x.c || '–') + ' → ' + (y.c || '–'));
       if (!!x.o !== !!y.o) ch.push(y.o ? 'เปิดตรวจวันเสาร์/อาทิตย์' : 'ยกเลิกเปิดตรวจวันเสาร์/อาทิตย์');
       if (JSON.stringify(x.x || {}) !== JSON.stringify(y.x || {})) ch.push('ปรับช่องจากแม่แบบ');
-      ch = ch.concat(mapDiff(x.or, y.or, r => orRows[+r] || ('OR ' + (+r + 1)), v => (v || []).map(dn).join('+') || 'งด'));
+      ch = ch.concat(mapDiff(x.or, y.or, r => orRows[+r] || ('OR ' + (+r + 1)), orDayWho));
     }
     if (!ch.length) ch = ['แก้ไข'];
     out.push(['ตาราง OPD', a == null ? 'เพิ่ม' : 'แก้', item, cut(ch.join(' ; '), 500)]);
