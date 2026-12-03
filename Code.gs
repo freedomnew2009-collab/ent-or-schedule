@@ -572,6 +572,11 @@ function opdDiff(old, items) {
       item = 'ตาราง OR (แม่แบบ)';
       ch = mapDiff((A || {}).c, (B || {}).c, x => { const p = x.split('|'); return (DAY_TH[+p[0]] || p[0]) + ' ' + (orRows[+p[1]] || ('OR ' + (+p[1] + 1))); }, orWho);
       if (JSON.stringify((A || {}).rows) !== JSON.stringify((B || {}).rows)) ch.push('แถว OR: ' + cut(((B || {}).rows || []).join(', ')));
+    } else if (/^m\d{4}-\d{2}$/.test(k)) {
+      item = 'แม่แบบเฉพาะเดือน ' + k.slice(1);
+      const x = A || {}, y = B || {};
+      ch = mapDiff(x.t, y.t, x => { const p = x.split('|'); return (DAY_TH[+p[0]] || p[0]) + ' ' + slotName(p[1]); }, tplWho)
+        .concat(mapDiff(x.c, y.c, x => { const p = x.split('|'); return (DAY_TH[+p[0]] || p[0]) + ' ' + (orRows[+p[1]] || ('OR ' + (+p[1] + 1))); }, orWho));
     } else if (k.charAt(0) === 'd') {
       item = 'OPD ' + k.slice(1);
       const x = A || {}, y = B || {};
