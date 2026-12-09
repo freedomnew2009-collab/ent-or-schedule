@@ -598,6 +598,16 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .opd-tabs{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
 .opd-tab{padding:9px 16px;border-radius:10px;border:1px solid var(--b2);background:var(--s);color:var(--t2);font-family:inherit;font-size:13px;font-weight:700;cursor:pointer;}
 .opd-tab.on{background:var(--teal);color:var(--s);border-color:var(--teal);}
+/* สีบอกโหมด: ฟ้า = ตารางของเดือน · ม่วง = แม่แบบ — ให้รู้ตลอดว่ากำลังแก้อันไหน */
+.opd-tab.on[data-t="tpl"]{background:var(--pur);border-color:var(--pur);}
+.opd-mode{--mc:var(--teal);--mb:var(--td2);display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;background:var(--mb);border:1px solid color-mix(in srgb, var(--mc) 35%, transparent);border-left:5px solid var(--mc);border-radius:10px;padding:10px 14px;margin-bottom:12px;}
+.opd-mode.tp{--mc:var(--pur);--mb:var(--pd);}
+.opd-mode.ro{--mc:var(--t3);--mb:var(--s2);}
+.opd-mode-k{font-size:11px;font-weight:700;color:var(--mc);}
+.opd-mode-t{font-size:17px;font-weight:700;color:var(--t);}
+.opd-mode-s{font-size:12px;color:var(--t2);flex-basis:100%;}
+.opd-tp-sec{border-top:3px solid var(--pur);}
+.opd-tp-sec .ot-tp th{background:var(--pur);}
 .opd-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;}
 .opd-acts{display:flex;gap:6px;flex-wrap:wrap;align-items:center;}
 .opd-acts .bs,.opd-acts .bss{font-size:13px;padding:9px 14px;}
@@ -1077,6 +1087,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
       </div>
 
       <div id="opdPanel-month">
+        <div class="opd-mode" id="opdModeMonth"></div>
         <div class="opd-vw" id="opdVw">
           <button type="button" data-v="over" onclick="opdSetView('over')">🗓️ ดูทั้งเดือน</button>
           <button type="button" data-v="edit" onclick="opdSetView('edit')">✏️ จัดตาราง / แก้ไข</button>
@@ -1124,7 +1135,12 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
       </div>
 
       <div id="opdPanel-tpl" style="display:none;">
-        <div class="set-sec">
+        <div class="opd-mode tp">
+          <span class="opd-mode-k">กำลังแก้</span>
+          <span class="opd-mode-t">🧩 แม่แบบประจำสัปดาห์</span>
+          <span class="opd-mode-s">ไม่ผูกกับเดือนไหน · แก้ตรงนี้ = เปลี่ยนทุกสัปดาห์ และใช้ลงเดือนใหม่</span>
+        </div>
+        <div class="set-sec opd-tp-sec">
           <h3>🧩 แม่แบบตารางประจำสัปดาห์</h3>
           <div class="tp-steps">
             <div><b>1</b><span><b>แตะช่อง</b>ในตาราง แล้วแตะชื่อแพทย์ = เพิ่มทันที</span></div>
@@ -3781,6 +3797,9 @@ function renderOpdMonth(){
   var ov=opdView==='over'&&!document.documentElement.classList.contains('opd-pdfing');
   document.querySelectorAll('#opdVw button').forEach(function(b){b.classList.toggle('on',b.dataset.v===(ov?'over':'edit'));});
   document.getElementById('opdPanel-month').classList.toggle('opd-ovm',ov);
+  var mm=document.getElementById('opdModeMonth');mm.classList.toggle('ro',ov);
+  mm.innerHTML='<span class="opd-mode-k">'+(ov?'กำลังดู (อ่านอย่างเดียว)':'กำลังแก้')+'</span><span class="opd-mode-t">📅 ตารางเดือน'+MTH[opdMo]+' '+(opdYr+543)+'</span>'
+    +'<span class="opd-mode-s">'+(ov?'กด ✏️ จัดตาราง / แก้ไข เพื่อแก้เดือนนี้':opdDragAll?'⚠️ ลากย้ายตอนนี้ = <b>ทุกสัปดาห์</b> แม่แบบเปลี่ยนด้วย · แก้ด้วยการแตะช่อง = เฉพาะวันนั้น':'แก้ตรงนี้ = เปลี่ยนเฉพาะวันในเดือนนี้ · แม่แบบไม่เปลี่ยน')+'</span>';
   // ดูทั้งเดือน = ปฏิทินหน้าตาเดียวกับหน้าแก้ไข แต่อ่านอย่างเดียว และเป็นตารางเต็มเดือนแม้บนมือถือ (เลื่อนซ้าย-ขวา หรือเอียงจอแนวนอน)
   var cal=document.getElementById('opdCal');
   // มือถือแนวตั้ง (หน้าแก้ไข) = การ์ดรายวัน · เอียงแนวนอน = ตารางเต็มเดือนเหมือนคอม
