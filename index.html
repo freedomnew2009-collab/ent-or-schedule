@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ENT OR Schedule · v7.0</title>
+<title>ENT OR Schedule · v7.1</title>
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E3A5F">
@@ -750,6 +750,8 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .ld-tr b:first-child{border-radius:4px 0 0 4px;}
 .ld-tr b.pm{border-radius:0 4px 4px 0;}
 .ld-mn{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--t);opacity:.55;}
+.ld-bd{display:block;font-size:10px;font-weight:500;color:var(--t3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.ld-h i.lx{background:repeating-linear-gradient(45deg,var(--t2) 0 2px,transparent 2px 4px)!important;}
 .ld-n{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:700;text-align:right;}
 .ld-p{justify-self:start;font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 8px;white-space:nowrap;background:var(--gnd);color:var(--green);}
 .ld-p.hi{background:var(--rd);color:var(--red);}
@@ -998,7 +1000,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
   <div class="sb-logo">
     <div class="ico">🏥</div>
     <h2>ENT OR Schedule</h2>
-    <p>แผนก หู คอ จมูก · v7.0</p>
+    <p>แผนก หู คอ จมูก · v7.1</p>
     <div class="sb-editor" id="sbEditor" onclick="openEditorModal()" title="Email ผู้แก้ไข — กดเพื่อเปลี่ยน"></div>
   </div>
   <div class="nav-sec">
@@ -1152,7 +1154,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
           <div id="opdTplGrid"></div>
           <div style="display:flex;gap:7px;flex-wrap:wrap;margin:10px 0 4px;align-items:center;">
             <button class="bss" onclick="opdOrAddRow()" type="button">＋ เพิ่มแถว OR / premium</button>
-            <span class="set-sub" style="margin:0;flex:1;min-width:200px;">แถว OR / premium เลือกแพทย์ได้หลายคน · แตะชื่อแถวเพื่อเปลี่ยนชื่อหรือลบ · ไม่นับในภาระงาน OPD</span>
+            <span class="set-sub" style="margin:0;flex:1;min-width:200px;">แถว OR / premium เลือกแพทย์ได้หลายคน · แตะชื่อแถวเพื่อเปลี่ยนชื่อหรือลบ · Premium / Consult นับในภาระงาน · OR ไม่นับ</span>
           </div>
           <details class="tp-more">
             <summary>⚙️ เครื่องมืออื่น</summary>
@@ -3769,10 +3771,8 @@ function renderOpdMonth(){
   document.getElementById('opdLgAm').textContent=OPD.settings.am;
   document.getElementById('opdLgPm').textContent=OPD.settings.pm;
   var isos=opdMonthIsos(opdYr,opdMo),rooms=opdRooms(),cnt={};
-  isos.forEach(function(i){
-    if(opdIsClosed(i))return;var s=opdEffS(i);
-    Object.keys(s).forEach(function(k){if(+k.split('-')[0]<rooms.length)cnt[s[k].d]=(cnt[s[k].d]||0)+1;});
-  });
+  // จำนวนช่วงบนปุ่มแพทย์ = ห้องตรวจ + Premium + Consult (รวมช่วงที่ลา) — ตรงกับสรุปภาระงาน
+  opdLoadData(isos).list.forEach(function(r){cnt[r.d.id]=r.n+r.lv;});
   if(opdFocus&&!opdDoc(opdFocus))opdFocus=null;
   var ch=document.getElementById('opdDocChips'),W=opdWeekSel;
   ch.innerHTML=OPD.doctors.length
@@ -3939,6 +3939,13 @@ function renderOpdSum(isos){
       if(ia)half++;if(ip)half++;
       if(ia&&ip)parts.push(rn+' ทั้งวัน');else if(ia)parts.push(rn+' เช้า');else if(ip)parts.push(rn+' บ่าย');
     });
+    opdLoadRows().forEach(function(R){
+      var nm=opdOrRows()[R.r];
+      if(R.ot){if(opdOrDay(i,R.r).d.indexOf(d.id)>-1){half++;parts.push(nm);}return;}
+      var ia=opdOrDay(i,R.r,'am').d.indexOf(d.id)>-1,ip=opdOrDay(i,R.r,'pm').d.indexOf(d.id)>-1;
+      if(ia)half++;if(ip)half++;
+      if(ia&&ip)parts.push(nm+' ทั้งวัน');else if(ia)parts.push(nm+' เช้า');else if(ip)parts.push(nm+' บ่าย');
+    });
     if(!parts.length)return;
     var lv=opdLeave(d.id,i),dt=parseD(i);
     items.push('<span class="opd-sum-i'+(lv?' lv':'')+'" onclick="opdJump(\''+i+'\')"><b>'+WTH[dt.getDay()]+' '+dt.getDate()+'</b> · '+esc(parts.join(', '))+(lv?' · ลา!':'')+'</span>');
@@ -3947,18 +3954,30 @@ function renderOpdSum(isos){
     +'<div class="opd-sum-l">'+(items.join('')||'<span style="color:var(--t3)">ยังไม่มีวันออกตรวจในเดือนนี้</span>')+'</div></div>';
 }
 // ── สรุปภาระงานแพทย์ (นับเป็นช่วงครึ่งวัน ไม่รวมช่วงที่ลา) ──
+// แถวที่นับภาระงานด้วย: Premium (ในเวลา/นอกเวลา) และ Consult — นอกเวลานับวันละ 1 ช่วง · OR ไม่นับ
+function opdLoadRows(){
+  return opdOrRows().map(function(n,r){
+    var k=/consult/i.test(n)?'c':/premium/i.test(n)?'p':null;
+    return k&&{r:r,k:k,ot:/นอกเวลา/.test(n)};
+  }).filter(Boolean);
+}
 function opdLoadData(isos){
-  var rooms=opdRooms(),by={};
-  OPD.doctors.forEach(function(d){by[d.id]={d:d,am:0,pm:0,lv:0,lvDays:0};});
+  var rooms=opdRooms(),by={},LR=opdLoadRows();
+  OPD.doctors.forEach(function(d){by[d.id]={d:d,am:0,pm:0,ot:0,opd:0,p:0,c:0,lv:0,lvDays:0};});
   isos.forEach(function(i){
     if(opdIsClosed(i))return;var s=opdEffS(i);
     OPD.doctors.forEach(function(d){if(opdLeave(d.id,i))by[d.id].lvDays++;});
     Object.keys(s).forEach(function(k){
       var p=k.split('-'),r=by[s[k].d];if(!r||+p[0]>=rooms.length)return;
-      if(opdLeave(s[k].d,i))r.lv++;else r[p[1]]++;
+      if(opdLeave(s[k].d,i))r.lv++;else{r[p[1]]++;r.opd++;}
+    });
+    LR.forEach(function(R){
+      var add=function(id,ses){var r=by[id];if(!r)return;if(opdLeave(id,i)){r.lv++;return;}r[ses]++;r[R.k]++;};
+      if(R.ot)opdOrDay(i,R.r).d.forEach(function(id){add(id,'ot');});
+      else OPD_SES.forEach(function(ses){opdOrDay(i,R.r,ses).d.forEach(function(id){add(id,ses);});});
     });
   });
-  var list=opdOpdDocs().map(function(d){var r=by[d.id];r.n=r.am+r.pm;return r;});
+  var list=opdOpdDocs().map(function(d){var r=by[d.id];r.n=r.am+r.pm+r.ot;return r;});
   var active=list.filter(function(r){return r.n+r.lv>0;}).length||1;
   var mean=list.reduce(function(a,r){return a+r.n;},0)/active;
   list.sort(function(a,b){return b.n-a.n;});
@@ -3975,8 +3994,8 @@ function renderOpdLoad(isos){
     ?'<div class="ld-v bad">ไม่สมดุล · '+esc(heavy.map(function(r){return opdShort(r.d.name)+' '+r.n+' ช่วง';}).join(', '))+' สูงกว่าเฉลี่ยชัดเจน</div>'
     :'<div class="ld-v ok">ภาระงานค่อนข้างสมดุล (ต่างจากค่าเฉลี่ยไม่เกิน 25%)</div>';
   var h='<div class="opd-card"><div class="opd-ch"><div><div class="opd-ct">สรุปภาระงานแพทย์ · '+MTH[opdMo]+' '+(opdYr+543)+'</div>'
-    +'<div class="opd-cs">นับเป็นช่วง (ครึ่งวัน) รวมชื่อตามแม่แบบ (เส้นประ) ไม่รวมช่วงที่ลา · เส้นตั้งคือค่าเฉลี่ย '+opdFix(mean)+' ช่วง/คน · ไม่แสดงตอนพิมพ์</div></div>'+verdict+'</div>'
-    +'<div class="ld"><div class="ld-h">แพทย์</div><div class="ld-h"><span><i></i>เช้า</span><span><i class="pm"></i>บ่าย</span></div>'
+    +'<div class="opd-cs">นับเป็นช่วง (ครึ่งวัน) รวมห้องตรวจ + Premium + Consult (Premium นอกเวลา = วันละ 1 ช่วง) รวมชื่อตามแม่แบบ (เส้นประ) ไม่รวมช่วงที่ลา · เส้นตั้งคือค่าเฉลี่ย '+opdFix(mean)+' ช่วง/คน · ไม่แสดงตอนพิมพ์</div></div>'+verdict+'</div>'
+    +'<div class="ld"><div class="ld-h">แพทย์</div><div class="ld-h"><span><i></i>เช้า</span><span><i class="pm"></i>บ่าย</span><span><i class="lx"></i>นอกเวลา</span></div>'
     +'<div class="ld-h r">รวม</div><div class="ld-h c4">เทียบเฉลี่ย</div><div class="ld-h">ลา</div>';
   list.forEach(function(r){
     var d=r.d,c=d.color,diff=r.n-mean,pill;
@@ -3985,8 +4004,9 @@ function renderOpdLoad(isos){
     else if(mean&&diff/mean<-0.25)pill='<span class="ld-p lo">−'+opdFix(-diff)+' เบา</span>';
     else pill='<span class="ld-p">'+(diff>0?'+':'−')+opdFix(Math.abs(diff))+'</span>';
     var dim=opdFocus&&opdFocus!==d.id?' ld-row dim':' ld-row';
-    h+='<button type="button" class="ld-nm'+dim+'" onclick="opdSetFocus(\''+d.id+'\')" title="'+esc(d.name)+'"><span class="d-dot" style="background:'+c+'"></span><span>'+esc(opdShort(d.name))+'</span></button>'
+    h+='<button type="button" class="ld-nm'+dim+'" onclick="opdSetFocus(\''+d.id+'\')" title="'+esc(d.name)+'"><span class="d-dot" style="background:'+c+'"></span><span>'+esc(opdShort(d.name))+'<small class="ld-bd">OPD '+r.opd+(r.p?' · Premium '+r.p:'')+(r.c?' · Consult '+r.c:'')+'</small></span></button>'
       +'<div class="ld-tr'+dim+'"><b style="width:'+(r.am/scale*100)+'%;background:'+c+'"></b><b class="pm" style="width:'+(r.pm/scale*100)+'%;background:color-mix(in srgb, '+c+' 45%, #fff)"></b>'
+      +(r.ot?'<b class="lx" style="width:'+(r.ot/scale*100)+'%;background:repeating-linear-gradient(45deg,'+c+' 0 3px,color-mix(in srgb, '+c+' 30%, #fff) 3px 6px)"></b>':'')
       +'<span class="ld-mn" style="left:'+(mean/scale*100)+'%"></span></div>'
       +'<div class="ld-n'+dim+'">'+r.n+'</div><div class="c4'+dim+'">'+pill+'</div>'
       +'<div class="ld-lv'+(r.lvDays?'':' no')+dim+'">'+(r.lvDays?r.lvDays+' วัน':'–')+'</div>';
