@@ -120,7 +120,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
 .wk-nav{display:flex;align-items:center;gap:6px;background:var(--s2);border-radius:var(--rs);padding:4px 10px;border:1px solid var(--b);}
 .wk-nav span{font-size:12px;font-weight:500;min-width:96px;text-align:center;}
-.wbtn{background:none;border:none;color:var(--t2);width:22px;height:22px;cursor:pointer;border-radius:4px;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.wbtn{background:none;border:none;color:var(--t2);width:30px;height:30px;cursor:pointer;border-radius:4px;font-size:13px;display:flex;align-items:center;justify-content:center;transition:all .15s;}
 .wbtn.today{width:auto;padding:0 10px;font-size:11px;font-weight:700;border-left:1px solid var(--b);border-radius:0;}
 .wbtn:hover{background:var(--s3);color:var(--teal);}
 .btn-add{background:var(--teal);color:var(--bg);border:none;cursor:pointer;padding:7px 14px;border-radius:var(--rs);font-family:inherit;font-size:12px;font-weight:700;display:flex;align-items:center;gap:5px;transition:all .2s;}
@@ -364,13 +364,13 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .dsr-h{display:flex;align-items:center;gap:7px;margin-bottom:8px;}
 .dsr-c{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
 .dsr-n{font-size:13px;font-weight:700;flex:1;}
-.dsr-d{background:none;border:1px solid var(--b);color:var(--t3);padding:2px 8px;border-radius:4px;font-size:11px;cursor:pointer;transition:all .15s;}
+.dsr-d{background:none;border:1px solid var(--b);color:var(--t3);padding:5px 12px;border-radius:5px;font-size:12px;cursor:pointer;transition:all .15s;}
 .dsr-d:hover{border-color:var(--red);color:var(--red);}
 .sched-days{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;}
 .sdc{text-align:center;}
-.sdl{font-size:9px;font-weight:700;color:var(--t3);letter-spacing:.4px;text-transform:uppercase;margin-bottom:3px;}
-.sdl.or{color:var(--teal);}
-.slb{display:block;width:100%;margin-bottom:2px;padding:3px 2px;border-radius:4px;border:1px solid var(--b);background:none;color:var(--t3);font-family:inherit;font-size:9px;cursor:pointer;transition:all .15s;}
+.sdl{font-size:10px;font-weight:700;color:var(--t3);letter-spacing:.4px;text-transform:uppercase;margin-bottom:3px;height:16px;line-height:16px;}
+.sdl.sdl-or{color:var(--teal);}
+.slb{display:block;width:100%;min-height:28px;margin-bottom:3px;padding:4px 2px;border-radius:5px;border:1px solid var(--b);background:none;color:var(--t3);font-family:inherit;font-size:11px;cursor:pointer;transition:all .15s;}
 .slb:hover{border-color:var(--td);color:var(--teal);}
 .slb.on{background:var(--td);color:var(--teal);border-color:color-mix(in srgb, var(--teal) 40%, transparent);font-weight:700;}
 .dtbl{width:100%;border-collapse:collapse;font-size:12px;}
@@ -453,7 +453,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 
 /* ─ TOAST ─ */
 .toast{position:fixed;top:68px;right:18px;z-index:55;background:var(--s);border:1px solid var(--b2);padding:10px 14px;border-radius:9px;font-size:12px;font-weight:500;box-shadow:0 8px 30px rgba(0,0,0,.5);display:none;align-items:center;gap:8px;transform:translateY(-20px);opacity:0;transition:opacity .3s cubic-bezier(.34,1.56,.64,1),transform .3s cubic-bezier(.34,1.56,.64,1);max-width:360px;pointer-events:none;}
-.toast.show{display:flex;transform:translateY(0);opacity:1;pointer-events:auto;}
+.toast.show{display:flex;transform:translateY(0);opacity:1;pointer-events:none;}
 .toast.ok{border-left:3px solid var(--green);}
 .toast.warn{border-left:3px solid var(--yel);}
 .toast.err{border-left:3px solid var(--red);}
@@ -504,9 +504,16 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
   .sync-badge{font-size:10px;padding:3px 7px;}
   .sync-badge span{display:none;}
   .wk-nav span{font-size:11px;min-width:72px;}
-  .btn-add{padding:7px 10px;font-size:11px;}
+  .btn-add{padding:7px 10px;font-size:16px;min-width:36px;min-height:36px;justify-content:center;}
   .btn-add span{display:none;}
   .mob-menu-btn{display:flex;}
+  /* ปุ่มเล็กบนมือถือ: ขยายพื้นที่กดให้นิ้วกดโดนง่าย (≥36px) */
+  .wbtn{width:36px;height:36px;font-size:16px;}
+  .wbtn.today{height:36px;}
+  .mcl,.dp-mcl{width:36px;height:36px;font-size:16px;}
+  .dp-nav-btn,.cnbtn{width:40px;height:40px;font-size:16px;}
+  .slb{min-height:36px;font-size:12px;}
+  .dsr-d{min-height:34px;padding:6px 14px;}
   /* แถบเมนูล่างจอ (มือถือ) — เข้าหน้า OPD ได้ในแตะเดียว ไม่ต้องเปิดเมนู ☰ */
   .mob-bottom-nav{display:block;}
   .content{padding-bottom:calc(58px + env(safe-area-inset-bottom,0px));}
@@ -665,17 +672,17 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 /* ช่องเช้า/บ่าย */
 .os{display:flex;flex-wrap:wrap;align-items:center;align-content:center;gap:2px 3px;width:100%;min-width:0;min-height:30px;padding:3px 4px 3px 6px;border:0;border-radius:5px;background:transparent;color:var(--t);font-family:inherit;text-align:left;cursor:pointer;transition:background .12s,opacity .12s;-webkit-tap-highlight-color:transparent;touch-action:manipulation;}
 .os.span{grid-column:2/4;}
-.os-n{display:flex;flex-wrap:wrap;min-width:0;font-size:12px;font-weight:700;line-height:1.15;}
+.os-n{display:flex;flex-wrap:wrap;min-width:0;font-size:13px;font-weight:700;line-height:1.2;}
 .os-n>span{white-space:nowrap;}
 .os.fill{background:color-mix(in srgb, var(--dc) 15%, var(--s));box-shadow:inset 3px 0 0 var(--dc);}
 .os.fill:hover{background:color-mix(in srgb, var(--dc) 26%, var(--s));}
 .os.empty{border:1px dashed var(--b2);justify-content:center;}
 .os.empty:hover{background:var(--s2);}
-.os.empty .os-n{color:var(--t3);font-weight:500;font-size:11px;}
+.os.empty .os-n{color:var(--t3);font-weight:500;font-size:12px;}
 .os.void{border:1px dashed var(--b2);justify-content:center;background:repeating-linear-gradient(45deg,transparent 0 4px,var(--b) 4px 8px);}
-.os.void .os-n{color:var(--t3);font-weight:500;font-style:italic;font-size:10.5px;}
-.os-t{font-size:9px;font-weight:700;background:#fde2e2;color:#a51c1c;padding:0 5px;border-radius:8px;flex-shrink:0;}
-.os-ad{font-size:9px;font-weight:700;background:#d6f5e6;color:#046c4e;padding:0 5px;border-radius:8px;flex-shrink:0;}
+.os.void .os-n{color:var(--t3);font-weight:500;font-style:italic;font-size:11.5px;}
+.os-t{font-size:10px;font-weight:700;background:#fde2e2;color:#a51c1c;padding:0 5px;border-radius:8px;flex-shrink:0;}
+.os-ad{font-size:10px;font-weight:700;background:#d6f5e6;color:#046c4e;padding:0 5px;border-radius:8px;flex-shrink:0;}
 .os-w{font-size:10px;font-weight:700;background:var(--red);color:#fff;padding:0 6px;border-radius:8px;flex-shrink:0;}
 .os.clash{outline:2px solid var(--red);outline-offset:-2px;}
 .os.lv{background:repeating-linear-gradient(135deg,color-mix(in srgb, var(--red) 24%, var(--s)) 0 5px,var(--s) 5px 10px);box-shadow:inset 0 0 0 1.5px var(--red);}
@@ -779,9 +786,9 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .wk-e.dim{opacity:.3;}
 .wk-e.hl{background:color-mix(in srgb, var(--dc) 30%, var(--s));}
 .wk-e1{display:flex;align-items:center;gap:5px;flex-wrap:wrap;}
-.wk-e1 b{font-size:12.5px;white-space:nowrap;cursor:pointer;}
+.wk-e1 b{font-size:13.5px;white-space:nowrap;cursor:pointer;}
 .wk-e1 em{font-style:normal;font-size:9.5px;font-weight:700;border:1px solid var(--teal);color:var(--teal);border-radius:4px;padding:0 4px;}
-.wk-e2{font-size:10.5px;color:var(--t2);}
+.wk-e2{font-size:11.5px;color:var(--t2);}
 .wk-e3{display:inline-block;margin-top:2px;font-size:10px;font-weight:700;background:var(--red);color:#fff;border-radius:8px;padding:0 6px;}
 .wk-note{font-size:12px;color:var(--t2);margin-top:8px;}
 .wk-ttl{display:none;}
@@ -839,12 +846,12 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .ot-e i.ot-s{font-weight:700;color:#b45309;}
 .ot-e i.ot-s.pm{color:#2563eb;}
 .ot-e i.ot-s.all{color:#046c4e;}
-.ot-e{display:block;font-size:12px;font-weight:700;padding:3px 6px;border-radius:6px;margin-bottom:3px;background:color-mix(in srgb, var(--dc) 16%, transparent);box-shadow:inset 3px 0 0 var(--dc);}
-.ot-e i{font-style:normal;font-weight:500;color:var(--t2);font-size:10px;display:block;}
+.ot-e{display:block;font-size:13px;font-weight:700;padding:3px 6px;border-radius:6px;margin-bottom:3px;background:color-mix(in srgb, var(--dc) 16%, transparent);box-shadow:inset 3px 0 0 var(--dc);}
+.ot-e i{font-style:normal;font-weight:500;color:var(--t2);font-size:11px;line-height:1.35;display:block;}
 .ot-m{display:inline-block;margin-top:2px;font-size:10px;font-weight:700;padding:0 6px;border-radius:8px;background:var(--gnd);color:var(--green);}
 .ot-m.part{background:#fbeecb;color:#8a5a00;}
 .ot-m.no{background:var(--rd);color:var(--red);}
-.ot-x{display:block;font-size:10.5px;color:var(--t2);padding:2px 4px;border:1px dashed var(--b2);border-radius:6px;margin-bottom:3px;}
+.ot-x{display:block;font-size:11.5px;color:var(--t2);padding:2px 4px;border:1px dashed var(--b2);border-radius:6px;margin-bottom:3px;}
 .ot-x b{color:var(--t);}
 .ot-go{display:block;width:100%;margin-top:2px;font-size:10.5px;font-weight:600;color:var(--t3);background:none;border:0;padding:2px 0;font-family:inherit;cursor:pointer;text-align:left;}
 .ot-go:hover{color:var(--teal);}
@@ -852,11 +859,57 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .opd-link .cal-mnav{margin:0;}
 .opd-link b.n{font-family:'JetBrains Mono',monospace;}
 .opd-link .sp{flex:1;}
+@media (max-width: 768px){.opd-link .cal-mnav{width:100%;justify-content:space-between;}.opd-link .sp{flex-basis:100%;}.opd-link .bs,.opd-link .bss{flex:1 1 160px;min-height:44px;}}
 .opd-tl{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;color:var(--t2);background:var(--s);border:1px solid var(--b2);border-radius:14px;padding:3px 10px;cursor:pointer;font-family:inherit;margin:-2px 0 8px;}
 .opd-tl:hover{border-color:var(--teal);color:var(--teal);}
 .os.gh{border:1.5px dashed color-mix(in srgb, var(--dc) 60%, transparent);background:color-mix(in srgb, var(--dc) 6%, var(--s));justify-content:flex-start;}
-.os.gh .os-n{color:color-mix(in srgb, var(--dc) 70%, var(--t3));font-style:italic;font-weight:600;font-size:11px;opacity:.85;}
-.os-tp{font-size:9px;font-weight:700;background:#fbeecb;color:#8a5a00;padding:0 5px;border-radius:8px;flex-shrink:0;}
+.os.gh .os-n{color:color-mix(in srgb, var(--dc) 70%, var(--t2));font-style:italic;font-weight:600;font-size:12px;opacity:.9;}
+.os-tp{font-size:10px;font-weight:700;background:#fbeecb;color:#8a5a00;padding:0 6px;border-radius:8px;flex-shrink:0;line-height:1.6;}
+.os-tp.mv{background:#dbe8f7;color:#1f4f86;}
+/* ── มือถือ: แม่แบบดูทีละวัน ── */
+.tp-dtabs{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:0 0 8px;}
+.tp-dtabs button{display:flex;flex-direction:column;align-items:center;gap:1px;min-height:48px;padding:5px 2px;border-radius:10px;border:1px solid var(--b2);background:var(--s);color:var(--t2);font-family:inherit;font-size:16px;font-weight:700;cursor:pointer;}
+.tp-dtabs button small{font-size:10.5px;font-weight:500;}
+.tp-dtabs button.on{background:var(--pur,#6C4F8C);border-color:var(--pur,#6C4F8C);color:#fff;}
+.tp-one .ot{min-width:0!important;width:100%;table-layout:fixed;}
+.tp-one .ot th small{display:block;font-weight:500;}
+.tp-one .ot-e{font-size:14px;padding:5px 8px;}
+.tp-one .ot-e i{font-size:12px;}
+.tp-one .ot-rn{font-size:12px;}
+/* ── มือถือ: ดูทั้งเดือนแบบรายการรายวัน ── */
+.opd-ag{border:1px solid var(--b2);border-radius:12px;background:var(--s);overflow:hidden;}
+.ag-hd{position:sticky;top:0;z-index:2;display:grid;grid-template-columns:44px 26px 1fr 1fr;gap:4px;padding:7px 8px;background:var(--teal);color:var(--s);font-size:11.5px;font-weight:700;}
+.ag-hd span:first-child{grid-column:1/3;}
+.ag-hd span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;}
+.ag-wk{padding:6px 10px;font-size:12px;font-weight:700;color:var(--teal);background:var(--s2);border-top:1px solid var(--b);}
+.ag-wk span{font-weight:500;color:var(--t2);}
+.ag-d{display:grid;grid-template-columns:44px minmax(0,1fr);gap:4px;padding:7px 8px;border-top:1px solid var(--b);cursor:pointer;}
+.ag-d:active{background:var(--td2);}
+.ag-d.today{background:color-mix(in srgb, var(--gold) 10%, var(--s));box-shadow:inset 3px 0 0 var(--gold);}
+.ag-dt{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;}
+.ag-dt b{font-size:19px;font-family:'JetBrains Mono',monospace;color:var(--t);}
+.ag-dt span{font-size:11.5px;font-weight:700;color:var(--t2);}
+.ag-d.closed .ag-dt b,.ag-d.closed .ag-dt span{color:var(--red);}
+.ag-cl{align-self:center;font-size:13px;font-style:italic;color:var(--t3);}
+.ag-rs{display:flex;flex-direction:column;gap:3px;min-width:0;}
+.ag-r{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);gap:4px;align-items:stretch;}
+.ag-rn{display:flex;align-items:center;justify-content:center;border-radius:5px;background:var(--rc,var(--t3));color:#fff;font-size:11px;font-weight:700;min-height:30px;}
+.ag-rn.x.pr{background:#B8892B;}.ag-rn.x.cs{background:#2E7D4F;}
+.ag-c{display:flex;flex-wrap:wrap;align-items:center;gap:2px 4px;min-width:0;min-height:30px;padding:3px 7px;border-radius:6px;font-size:14px;line-height:1.2;}
+.ag-c.all{grid-column:2/4;}
+.ag-c.fill{background:color-mix(in srgb, var(--dc) 15%, var(--s));box-shadow:inset 3px 0 0 var(--dc);}
+.ag-n{font-weight:700;color:var(--t);overflow-wrap:anywhere;}
+.ag-c.empty{color:var(--t3);justify-content:center;border:1px dashed var(--b);}
+.ag-c.void{color:var(--t3);font-style:italic;font-size:12px;justify-content:center;background:repeating-linear-gradient(135deg,transparent 0 6px,var(--b) 6px 7px);}
+.ag-c.gh{border:1.5px dashed color-mix(in srgb, var(--dc) 70%, transparent);}
+.ag-c.gh .ag-n{font-style:italic;font-weight:600;color:color-mix(in srgb, var(--dc) 70%, var(--t2));}
+.ag-c.lv .ag-n{color:var(--red);text-decoration:line-through;}
+.ag-c s{color:var(--red);}
+.ag-c.dim{opacity:.28;}
+.ag-c.hl{box-shadow:inset 3px 0 0 var(--dc),0 0 0 2px var(--dc);}
+.ag-lv{font-size:12px;font-weight:600;color:var(--red);padding:0 2px;}
+.ag-rot{display:block;margin-top:8px;}
+.os-tp.cv{background:#fde2e2;color:#a51c1c;}
 .opd-db .tp{font-size:10px;font-weight:700;color:#8a5a00;background:#fbeecb;padding:0 6px;border-radius:8px;margin-left:auto;}
 
 .ot-add{color:var(--t3);font-size:18px;display:block;text-align:center;line-height:40px;}
@@ -871,13 +924,14 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .tp-mob{position:absolute;top:1px;right:3px;font-size:9px;font-weight:700;color:#8A6418;background:color-mix(in srgb, var(--gold) 22%, var(--s));border-radius:4px;padding:0 4px;line-height:14px;z-index:1;}
 .tp-c.tp-mo{padding-top:16px;}
 .tp-scope{margin:0;}
+@media (max-width: 768px){.opd-mode.tp-scope{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;}.opd-mode.tp-scope button{width:100%;margin:0;}}
 .tp-2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:3px;}
 .tp-s{min-height:44px;border-radius:5px;padding:2px;cursor:pointer;min-width:0;}
 .tp-s.am{background:color-mix(in srgb, #E8A838 6%, transparent);}
 .tp-s.pm{background:color-mix(in srgb, #6E9BD6 7%, transparent);}
 .tp-s:hover{background:var(--s2);}
 .tp-s.over{outline:2.5px solid var(--gold);outline-offset:-2px;background:var(--gd);}
-.tp-s .ot-e{font-size:11.5px;}
+.tp-s .ot-e{font-size:12.5px;}
 .ot-tp th small{display:block;font-size:10px;font-weight:500;opacity:.85;font-family:'JetBrains Mono',monospace;}
 .ot-tp th small s{opacity:.6;}
 .tp-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:2px 0 12px;}
@@ -907,7 +961,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
   .opd-bar .cal-mnav{width:100%;justify-content:space-between;}
   .opd-bar .cnbtn{width:44px;height:44px;font-size:18px;}
   .opd-acts{width:100%;}
-  .opd-acts .bs,.opd-acts .bss{flex:1;min-height:44px;padding:8px 6px;}
+  .opd-acts .bs,.opd-acts .bss{flex:1 1 calc(33.33% - 6px);min-width:0;min-height:44px;padding:8px 6px;font-size:12px;line-height:1.3;}
   .opd-docs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;-webkit-overflow-scrolling:touch;}
   .odc{flex-shrink:0;white-space:nowrap;}
   .opd-move{top:54px;}
@@ -966,6 +1020,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .opd-pdf-box .os.gh .os-n{color:var(--t);font-style:normal;opacity:1;}
 .opd-pdf-box .os.empty:not(.gh){border-color:var(--b);}
 .opd-legend>span{flex-shrink:0;white-space:nowrap;}
+@media (max-width: 768px){.opd-legend{font-size:12px;}.opd-legend>span{white-space:normal;flex-shrink:1;flex-wrap:wrap;}}
 /* ไฟล์ PDF/พิมพ์ = เอกสารประจำเดือน ไม่ต้องไฮไลต์ "วันนี้" */
 .opd-pdf-box .oc-td,#opdPrint .oc-td{display:none;}
 .opd-pdf-box .oc.today,#opdPrint .oc.today{box-shadow:none;}
@@ -1119,7 +1174,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
           <span><span class="os-ad">ทั้งวัน</span> ออกตรวจทั้งเช้าและบ่าย</span>
           <span><span class="lg-sw lv"></span> แพทย์ลา ต้องหาคนแทน</span>
           <span><span class="lg-sw none"></span> ห้องไม่มีแพทย์ทั้งวัน</span>
-          <span class="lg-tp"><span class="os-tp">แทน</span> ลงคนอื่นแทนคนในแม่แบบ (แตะช่องดูว่าแม่แบบเป็นใคร)</span>
+          <span class="lg-tp"><span class="os-tp mv">ย้ายมา</span> ย้ายมาจากวัน/ห้องอื่นในสัปดาห์ · <span class="os-tp cv">แทน</span> ออกแทนคนที่ลา · <span class="os-tp ch">เปลี่ยน</span> ไม่ตรงแม่แบบ (แตะช่องดูรายละเอียด)</span>
           <span class="lg-tp"><span style="border:1.5px dashed var(--t3);padding:0 5px;border-radius:4px;font-style:italic;">ชื่อเส้นประ</span> ตามแม่แบบ ยังไม่ได้ลงวันนั้น</span>
           <span><span style="outline:2px solid var(--red);padding:0 4px;border-radius:3px;">กรอบแดง</span> แพทย์ถูกลงซ้ำ 2 ห้องช่วงเดียวกัน</span>
           <span><span class="or-n lg-x pr">P</span> Premium ในเวลา · <span class="or-n lg-x cs">C</span> Consult (แตะเพื่อเปลี่ยนเฉพาะวัน · ตั้งประจำได้ที่แม่แบบ)</span>
@@ -2691,7 +2746,7 @@ function renderDocSettings(){
       +'<div class="dsr-h"><div class="dsr-c" style="background:'+d.color+'"></div><div class="dsr-n">'+esc(d.name)+'</div><button class="dsr-d" onclick="delDoc('+di+')">ลบ</button></div>'
       +'<div class="sched-days">'+DAYS.map(function(dl,idx){
         var dn=idx+1,isOR=ORDAYS.includes(dn);
-        return '<div class="sdc"><div class="sdl'+(isOR?' or':'')+'">'+dl+(isOR?'*':'')+'</div>'
+        return '<div class="sdc"><div class="sdl'+(isOR?' sdl-or':'')+'">'+dl+(isOR?'*':'')+'</div>'
           +SLOTS.map(function(s){return '<button class="slb'+((d.sched[dn]||[]).includes(s.k)?' on':'')+'" onclick="togSlot('+di+','+dn+',\''+s.k+'\',this)">'+s.l+'</button>';}).join('')
           +'</div>';
       }).join('')+'</div>'
@@ -3787,7 +3842,7 @@ function renderOpdMonth(){
   var tl=document.getElementById('opdTplLine');
   if(opdTplCount()){
     var st=opdTplStat(opdYr,opdMo),df=st.total-st.match;
-    tl.innerHTML='🧩 ตรงแม่แบบ <b>'+st.match+'/'+st.total+'</b> ช่วง'+(df?' · ต่าง '+df+' ช่วง (ป้าย <span class="os-tp">แทน</span> / ชื่อเส้นประ)':' · ตรงทั้งเดือน')+' — ดู/แก้แม่แบบ ›';
+    tl.innerHTML='🧩 ตรงแม่แบบ <b>'+st.match+'/'+st.total+'</b> ช่วง'+(df?' · ต่าง '+df+' ช่วง (ป้าย <span class="os-tp mv">ย้ายมา</span> <span class="os-tp ch">เปลี่ยน</span> / ชื่อเส้นประ)':' · ตรงทั้งเดือน')+' — ดู/แก้แม่แบบ ›';
     tl.style.display='';
   }else{tl.innerHTML='🧩 ยังไม่มีแม่แบบประจำสัปดาห์ — แตะเพื่อตั้งจากเดือนนี้ ›';tl.style.display='';}
   renderOpdSum(isos);
@@ -3803,11 +3858,64 @@ function renderOpdMonth(){
   // ดูทั้งเดือน = ปฏิทินหน้าตาเดียวกับหน้าแก้ไข แต่อ่านอย่างเดียว และเป็นตารางเต็มเดือนแม้บนมือถือ (เลื่อนซ้าย-ขวา หรือเอียงจอแนวนอน)
   var cal=document.getElementById('opdCal');
   // มือถือแนวตั้ง (หน้าแก้ไข) = การ์ดรายวัน · เอียงแนวนอน = ตารางเต็มเดือนเหมือนคอม
-  cal.className=ov?'opd-ro':(opdPortrait()?'opd-cards':'');
-  cal.innerHTML=(ov?'<div class="opd-rot">📱 เอียงมือถือเป็นแนวนอนเพื่อดูทั้งเดือนชัดขึ้น · หรือเลื่อนซ้าย-ขวา · แตะวันเพื่อแก้ไข</div><div class="opd-ro-sc">':'')
-    +opdCalHTML(opdYr,opdMo)+(ov?'</div>':'');
+  // มือถือแนวตั้ง + ดูทั้งเดือน = รายการรายวัน (ชื่อเต็ม อ่านง่าย) · เอียงแนวนอน/คอม = ตารางเต็มเดือน
+  var ag=ov&&opdNarrow();
+  cal.className=ag?'opd-ag-w':ov?'opd-ro':(opdPortrait()?'opd-cards':'');
+  cal.innerHTML=ag?opdAgendaHTML(opdYr,opdMo)
+    :(ov?'<div class="opd-ro-sc">':'')+opdCalHTML(opdYr,opdMo)+(ov?'</div>':'');
   renderOpdLoad(isos);
   renderOpdWeek(isos);
+}
+function opdNarrow(){if(document.documentElement.classList.contains('opd-pdfing'))return false;try{return window.matchMedia('(max-width: 768px) and (orientation: portrait)').matches;}catch(e){return false;}}
+// ── มือถือ: ดูทั้งเดือนแบบรายการรายวัน ──
+// แต่ละวัน = ห้องละ 1 แถว แบ่ง เช้า | บ่าย (คนเดียวทั้งวัน = แถบเดียว) · Premium/Consult แสดงเมื่อมีคน · แตะวัน = ไปแก้วันนั้น
+function opdAgChip(i,ri,ses,s,all){
+  var k=ri+'-'+ses,v=s[k],f=opdFocus,cls='ag-c'+(all?' all':''),inner;
+  if(v){
+    var d=opdDoc(v.d),lv=opdLeave(v.d,i),chg=(all?OPD_SES:[ses]).map(function(x){return opdChgInfo(i,ri,x,v.d);}).filter(Boolean)[0];
+    cls+=' fill'+(lv?' lv':'')+(f?(f===v.d?' hl':' dim'):'');
+    inner='<span class="ag-n">'+esc(d?opdShort(d.name):'?')+'</span>'
+      +(v.t?'<span class="os-t">'+esc(v.t)+'</span>':'')+(lv?'<span class="os-w">ลา</span>':'')
+      +(chg?'<span class="os-tp '+chg.c+'">'+chg.t+'</span>':'');
+    return '<span class="'+cls+'" style="--dc:'+(d?d.color:'#888')+'">'+inner+'</span>';
+  }
+  var g=opdGhost(i,ri,ses,s),gd=g&&opdDoc(g.d);
+  if(gd)return '<span class="'+cls+' gh'+(f?(f===g.d?' hl':' dim'):'')+'" style="--dc:'+gd.color+'" title="ตามแม่แบบ ยังไม่ได้ลง"><span class="ag-n">'+esc(opdShort(gd.name))+'</span></span>';
+  return '<span class="'+cls+' empty'+(f?' dim':'')+'">–</span>';
+}
+function opdAgendaHTML(y,m){
+  var isos=opdMonthIsos(y,m),rooms=opdRooms(),xr=opdCalOrRows(),td=iso(new Date()),h='',wk=-1;
+  h+='<div class="ag-hd"><span></span><span><i class="sd"></i>เช้า '+esc(OPD.settings.am||'')+'</span><span><i class="sd pm"></i>บ่าย '+esc(OPD.settings.pm||'')+'</span></div>';
+  isos.forEach(function(i){
+    var dt=parseD(i),dw=dt.getDay(),day=opdDayOf(i),closed=opdIsClosed(i);
+    if(closed&&!day.c)return; // เสาร์-อาทิตย์ปกติ ไม่ต้องแสดง
+    var w=Math.floor((dt.getDate()+((new Date(y,m,1).getDay()+6)%7)-1)/7);
+    if(w!==wk){
+      wk=w;var mon=new Date(dt);mon.setDate(dt.getDate()-((dw+6)%7));var fri=new Date(mon);fri.setDate(mon.getDate()+4);
+      var a=Math.max(1,mon.getMonth()===m?mon.getDate():1),b=fri.getMonth()===m?fri.getDate():new Date(y,m+1,0).getDate();
+      h+='<div class="ag-wk">สัปดาห์ '+(w+1)+' <span>· '+a+'–'+b+' '+MS[m]+'</span></div>';
+    }
+    var dh='<div class="ag-dt"><b>'+dt.getDate()+'</b><span>'+WTH[dw]+'</span></div>';
+    if(closed){h+='<div class="ag-d closed" onclick="opdOverGo(\''+i+'\')">'+dh+'<div class="ag-cl">'+esc(day.c||'วันหยุด')+'</div></div>';return;}
+    var S=day.s||{},rows='';
+    rooms.forEach(function(rn,ri){
+      var a=S[ri+'-am'],b=S[ri+'-pm'],ga=opdGhost(i,ri,'am',S),gb=opdGhost(i,ri,'pm',S),cell;
+      if(!a&&!b&&!ga&&!gb)cell='<span class="ag-c all void">ไม่มีแพทย์</span>';
+      else if(a&&b&&a.d===b.d&&!!opdLeave(a.d,i)===!!opdLeave(b.d,i)&&(a.t||'')===(b.t||''))cell=opdAgChip(i,ri,'am',S,true).replace('</span></span>','</span><span class="os-ad">ทั้งวัน</span></span>');
+      else cell=opdAgChip(i,ri,'am',S)+opdAgChip(i,ri,'pm',S);
+      rows+='<div class="ag-r"><span class="ag-rn" style="--rc:'+OPD_RC[ri%OPD_RC.length]+'" title="'+esc(rn)+'">'+(ri+1)+'</span>'+cell+'</div>';
+    });
+    xr.forEach(function(R){
+      var V=opdOrDay(i,R.r),nm=function(v){return v.d.filter(function(x){return opdDoc(x);}).map(function(x){var lv=opdLeave(x,i),n=esc(opdShort(opdDoc(x).name));return lv?'<s>'+n+'</s>':n;}).join(' + ');};
+      var one=function(v,all){var t=nm(v),d0=v.d.length&&opdDoc(v.d[0]);return t?'<span class="ag-c fill'+(all?' all':'')+'" style="--dc:'+(d0?d0.color:'#888')+'"><span class="ag-n">'+t+'</span></span>':'<span class="ag-c empty">–</span>';};
+      var c=V.split?((nm(V.am)||nm(V.pm))?one(V.am)+one(V.pm):''):(nm(V)?one(V,true):'');
+      if(c)rows+='<div class="ag-r"><span class="ag-rn x '+R.cls+'" title="'+esc(R.name)+'">'+R.b+'</span>'+c+'</div>';
+    });
+    var lvn=opdLeaveNames(i);
+    h+='<div class="ag-d'+(i===td?' today':'')+'" id="ag-'+i+'" onclick="opdOverGo(\''+i+'\')">'+dh
+      +'<div class="ag-rs">'+(lvn.length?'<div class="ag-lv">ลา · '+esc(lvn.join(', '))+'</div>':'')+rows+'</div></div>';
+  });
+  return '<div class="opd-ag">'+h+'</div><div class="opd-rot ag-rot">📱 เอียงมือถือเป็นแนวนอน = ดูเป็นปฏิทินเต็มเดือน · แตะวันเพื่อแก้ไข</div>';
 }
 function opdCalHTML(y,m){
   var isos=opdMonthIsos(y,m),first=new Date(y,m,1),lead=(first.getDay()+6)%7;
@@ -3903,8 +4011,8 @@ function opdSlotHTML(i,ri,ses,s,seen,mode){
     name=opdNameHTML(d?opdShort(d.name):'(ไม่พบชื่อ)');
     if(v.t)extra+='<span class="os-t">'+esc(v.t)+'</span>';
     if(mode==='all')extra+='<span class="os-ad">ทั้งวัน</span>';
-    var tps=(mode==='all'?OPD_SES:[ses]).map(function(x){return opdTplPick(i,ri,x);}).filter(function(e){return e&&e.d!==v.d;});
-    if(tps.length){var td=opdDoc(tps[0].d);extra+='<span class="os-tp" title="แม่แบบ: '+esc(td?td.name:'')+'">แทน</span>';}
+    var chg=(mode==='all'?OPD_SES:[ses]).map(function(x){return opdChgInfo(i,ri,x,v.d);}).filter(Boolean)[0];
+    if(chg)extra+='<span class="os-tp '+chg.c+'" title="'+esc(chg.s)+'">'+chg.t+'</span>';
     if(opdLeave(v.d,i)){cls+=' lv';extra+='<span class="os-w">ลา</span>';}
     if(seen[ses+v.d]>1||(mode==='all'&&seen['pm'+v.d]>1))cls+=' clash';
     if(opdFocus)cls+=opdFocus===v.d?' hl':' dim';
@@ -4233,8 +4341,8 @@ function renderOpdSlotModal(){
       +(lv?'✓ ยกเลิกการลา '+esc(nm)+' วันนี้':'🔴 ทำเครื่องหมาย '+esc(nm)+' ลาวันนี้')+'</button></div>';
   }
   var tp=opdTplPick(i,ri,ses),dw=parseD(i).getDay(),wd=dw>=1&&dw<=5,g=!v&&opdCurOrGhost(i,k),gd=g&&opdDoc(g.d);
-  var tpd=v&&tp&&tp.d!==v.d&&opdDoc(tp.d);
-  if(tpd)h+='<div class="opd-info"><span class="os-tp">แทน</span> วันนี้ '+esc(cur?opdShort(cur.name):'')+' ออกแทน <b>'+esc(opdShort(tpd.name))+'</b> ที่อยู่ในแม่แบบ</div>';
+  var chg=v&&opdChgInfo(i,ri,ses,v.d);
+  if(chg)h+='<div class="opd-info"><span class="os-tp '+chg.c+'">'+chg.t+'</span> '+esc(cur?opdShort(cur.name):'')+' '+esc(chg.s)+'</div>';
   if(gd)h+='<div class="opd-info">🧩 ตามแม่แบบควรเป็น <b>'+esc(opdShort(gd.name))+'</b> (เส้นประ = ยังไม่ได้ลงวันนี้)'
     +'<div class="opd-row" style="margin:8px 0 0;"><button type="button" class="bs" style="flex:1;min-height:44px;" onclick="opdGhostOk()">✓ ลง '+esc(opdShort(gd.name))+' วันนี้</button>'
     +'<button type="button" class="bss" style="min-height:44px;" onclick="opdGhostNone()">ว่างวันนี้</button></div></div>';
@@ -4397,6 +4505,32 @@ function opdTplPick(i,ri,ses){
   for(var x=0;x<list.length;x++){var e=list[x];if(opdDoc(e.d)&&(!e.w||!e.w.length||e.w.indexOf(nth)>-1))return e;}
   return null;
 }
+// ช่องที่ลงคนต่างจากแม่แบบ → ป้ายบอกเหตุผลที่ตรงกับความจริง
+//   แทน   = คนในแม่แบบลาวันนั้น มีคนมาออกแทน
+//   ย้ายมา = แพทย์คนนี้มีชื่อในแม่แบบสัปดาห์นี้ (วัน/ห้อง/ช่วงอื่น) แล้วย้ายมาลงตรงนี้
+//   เปลี่ยน = อื่น ๆ (ลงคนใหม่แทนคนในแม่แบบ)
+function opdChgInfo(i,ri,ses,d){
+  var tp=opdTplPick(i,ri,ses);
+  if(!tp||!d||tp.d===d)return null;
+  var td=opdDoc(tp.d),tn=td?opdShort(td.name):'',lv=opdLeave(tp.d,i);
+  if(lv)return {c:'cv',t:'แทน',s:'ออกแทน '+tn+' ที่ลาวันนี้',tn:tn};
+  var dt=parseD(i),mon=new Date(dt);mon.setDate(dt.getDate()-((dt.getDay()+6)%7));
+  var rooms=opdRooms(),from=null;
+  for(var k=0;k<5&&!from;k++){
+    var x=new Date(mon);x.setDate(mon.getDate()+k);
+    if(x.getMonth()!==dt.getMonth())continue;
+    var j=iso(x);
+    for(var r=0;r<rooms.length&&!from;r++)OPD_SES.forEach(function(se){
+      if(from||(j===i&&r===ri&&se===ses))return;
+      var e=opdTplPick(j,r,se);if(e&&e.d===d)from={i:j,r:r,s:se};
+    });
+  }
+  if(from){
+    var fd=parseD(from.i),w=from.i===i?(rooms[from.r]||'')+' '+opdSesLbl(from.s)+'วันนี้':'วัน'+DTH[fd.getDay()]+' '+fd.getDate()+' ('+(rooms[from.r]||'')+' '+opdSesLbl(from.s)+')';
+    return {c:'mv',t:'ย้ายมา',s:'ย้ายมาจาก'+w+' · แม่แบบช่องนี้คือ '+tn,tn:tn};
+  }
+  return {c:'ch',t:'เปลี่ยน',s:'ลงคนอื่นแทน '+tn+' ที่อยู่ในแม่แบบ',tn:tn};
+}
 // เทียบเดือนกับแม่แบบ: ช่วงที่ไม่ตรงเพราะแพทย์ตามแม่แบบลา นับว่าตรง (ต้องหาคนแทนอยู่แล้ว)
 function opdTplOk(i,ri,ses){
   var e=opdTplPick(i,ri,ses),v=opdGet(i,ri+'-'+ses);
@@ -4451,6 +4585,7 @@ function opdKeyPick(key,i){var k=key.split('|')[1].split('-');return opdTplPick(
 //   OPD.months['2026-12'] = {t:{'1|0-am':[...]}, c:{'1|0':[...]}} — ช่องที่มีในเดือน ใช้แทนแม่แบบหลัก ([] = ไม่มีใครเดือนนี้)
 //   ช่องที่ไม่ได้ปรับ ใช้แม่แบบหลักเสมอ (แก้แม่แบบหลักแล้วเดือนนั้นเปลี่ยนตาม)
 var opdTplScope='all',_opdTS=null,opdMW=null;
+var opdTplDw=(function(){var v=0;try{v=+localStorage.getItem('ent_opd_tpldw');}catch(e){}if(v>=1&&v<=5)return v;var d=new Date().getDay();return d>=1&&d<=5?d:1;})();
 function opdYM(y,m){return y+'-'+('0'+(m+1)).slice(-2);}
 function opdMon(ym){return (OPD.months||{})[ym]||null;}
 function opdScope(){return _opdTS?_opdTS.s:opdTplScope;}
@@ -4721,16 +4856,24 @@ function renderOpdTpl(){
     +'<span class="sp">'+(opdTplCount()?'ปฏิทินเดือนนี้ตรงแม่แบบ <b class="n">'+st.match+'/'+st.total+'</b> ช่วง'+(df?' · <b style="color:var(--red)">ต่าง '+df+' ช่วง</b>':' ✅'):'ยังไม่มีแม่แบบ — แตะช่องด้านล่างเพื่อเริ่ม หรือใช้ปฏิทินที่จัดไว้ใน ⚙️ เครื่องมืออื่น')+'</span>'
     +'<button type="button" class="bss'+(opdSync?' on':'')+'" onclick="opdSyncToggle()" title="เปิด = แก้แม่แบบแล้ววันที่ยังเป็นตามแม่แบบในเดือนนี้เปลี่ยนตามทันที">'+(opdSync?'🔗 ปฏิทินเปลี่ยนตาม: เปิด':'🔗 ปฏิทินเปลี่ยนตาม: ปิด')+'</button>'
     +(opdTplCount()?'<button class="bs" onclick="openOpdGen()" type="button">⚡ ลงเดือนนี้ตามแม่แบบ</button>':'');
+  // มือถือแนวตั้ง: ดูทีละวัน (แตะแท็บ จ–ศ) ให้ชื่อแพทย์เต็มความกว้าง ไม่ต้องเลื่อนซ้าย-ขวา
+  var nar=opdNarrow(),DW=nar?[opdTplDw]:[1,2,3,4,5],tabs='';
+  if(nar){
+    tabs='<div class="tp-dtabs">'+[1,2,3,4,5].map(function(dw){
+      var n=0;opdRooms().forEach(function(rn,ri){OPD_SES.forEach(function(ses){n+=(opdTE()[dw+'|'+ri+'-'+ses]||[]).length;});});
+      return '<button type="button" class="'+(dw===opdTplDw?'on':'')+'" onclick="opdTplDw='+dw+';try{localStorage.setItem(\'ent_opd_tpldw\',\''+dw+'\')}catch(e){};renderOpdTpl()">'+WTH[dw]+'<small>'+DTH[dw]+'</small></button>';
+    }).join('')+'</div>';
+  }
   // หัวตาราง: วัน + วันที่จริงของเดือนที่เลือก + แบ่ง เช้า | บ่าย เหมือนปฏิทินรายเดือน
-  var h='<div class="ot-wrap"><table class="ot ot-pdf ot-tp"><thead><tr><th class="dn-h" style="width:96px;"></th>'
-    +[1,2,3,4,5].map(function(dw){
+  var h=tabs+'<div class="ot-wrap'+(nar?' tp-one':'')+'"><table class="ot ot-pdf ot-tp"><thead><tr><th class="dn-h" style="width:'+(nar?72:96)+'px;"></th>'
+    +DW.map(function(dw){
       var ds=isos.filter(function(i){return parseD(i).getDay()===dw;}).map(function(i){var d=parseD(i).getDate();return opdIsClosed(i)?'<s>'+d+'</s>':d;});
       return '<th>'+DTH[dw]+'<small>'+ds.join(' ')+'</small><div class="tp-sh"><span><i class="sd"></i>เช้า</span><span><i class="sd pm"></i>บ่าย</span></div></th>';
     }).join('')+'</tr></thead><tbody>';
   var same=function(a,b){return opdTplSame(a,b)&&(a.t||'')===(b.t||'');};
   rooms.forEach(function(rn,ri){
     h+='<tr><td class="dn" style="--rc:'+OPD_RC[ri%OPD_RC.length]+'"><span class="ot-rn">'+esc(rn)+'</span></td>';
-    [1,2,3,4,5].forEach(function(dw){
+    DW.forEach(function(dw){
       var days=isos.filter(function(i){return parseD(i).getDay()===dw&&!opdIsClosed(i);});
       var L={},H={},X={};
       OPD_SES.forEach(function(ses){
@@ -4771,7 +4914,7 @@ function renderOpdTpl(){
   opdOrRows().forEach(function(rn,r){
     h+='<tr class="ot-or"><td class="dn" onclick="opdOrRowName('+r+')" title="แตะเพื่อเปลี่ยนชื่อ/ลบแถว" style="cursor:pointer;"><span class="ot-rn or">'+esc(rn)+'</span></td>';
     // ทั้งวัน (ไม่ระบุช่วง) แสดงเต็มความกว้าง · ที่ระบุช่วงแยกคอลัมน์ เช้า | บ่าย เหมือนแถวห้องตรวจ
-    [1,2,3,4,5].forEach(function(dw){
+    DW.forEach(function(dw){
       var list=C[dw+'|'+r]||[],col={all:'',am:'',pm:''};
       list.forEach(function(e){
         var d0=opdDoc((e.d||[])[0]);
@@ -4786,8 +4929,8 @@ function renderOpdTpl(){
   });
   document.getElementById('opdTplGrid').innerHTML=h+'</tbody></table></div>';
   document.getElementById('opdTplPrevT').textContent='ผลในปฏิทินเดือน'+ml;
-  var pv=document.getElementById('opdTplPrev');pv.className='opd-ro';
-  pv.innerHTML='<div class="opd-ro-sc">'+opdCalHTML(opdYr,opdMo)+'</div>';
+  var pv=document.getElementById('opdTplPrev');pv.className=nar?'opd-ag-w':'opd-ro';
+  pv.innerHTML=nar?opdAgendaHTML(opdYr,opdMo):'<div class="opd-ro-sc">'+opdCalHTML(opdYr,opdMo)+'</div>';
 }
 // อ่านตารางเดือนที่จัดไว้ แล้วสรุปเป็นแม่แบบ (ใครออกวันไหน ห้องไหน สัปดาห์ที่เท่าไหร่)
 function opdLearn(y,m){
