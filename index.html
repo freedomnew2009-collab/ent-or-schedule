@@ -3665,13 +3665,20 @@ function opdOrRowName(r){
 // ── หมายเหตุ: รายแถว OR / Premium / Consult (OPD.or.n[r]) + หมายเหตุทั่วไป (OPD.settings.note) ──
 function opdOrNote(r){var O=OPD.or||{};return String((O.n||[])[r]||'').trim();}
 // จำนวนเคสที่รับได้ของแถว: OPD.or.q[r] = {n:5,u:'d'|'s'} (ต่อวัน / ต่อช่วง)
-function opdOrCap(r){var q=((OPD.or||{}).q||[])[r];return q&&+q.n>0?{n:+q.n,u:q.u==='s'?'s':'d'}:null;}
-function opdOrCapTxt(r,short){var q=opdOrCap(r);return q?(short?'รับ ':'รับได้ ')+q.n+' เคส/'+(q.u==='s'?'ช่วง':'วัน'):'';}
+function opdOrCap(r){return opdCapQ(((OPD.or||{}).q||[])[r]);}
+function opdCapQ(q){return q&&+q.n>0?{n:+q.n,u:q.u==='s'?'s':'d'}:null;}
+function opdCapTxtQ(q,short){return q?(short?'MAX ':'รับได้ MAX ')+q.n+' เคส/'+(q.u==='s'?'ช่วง':'วัน'):'';}
+function opdCapTagQ(q,short){return q?'<span class="cap-t" title="'+esc(opdCapTxtQ(q))+'">MAX '+q.n+(short?'':' เคส/'+(q.u==='s'?'ช่วง':'วัน'))+'</span>':'';}
+function opdOrCapTxt(r,short){return opdCapTxtQ(opdOrCap(r),short);}
+// ห้องตรวจ OPD: OPD.settings.rq[ri] = {n,u}
+function opdRoomCap(ri){return opdCapQ((OPD.settings.rq||[])[ri]);}
 function opdOrCapHTML(r){var t=opdOrCapTxt(r,true);return t?'<span class="orn-cap">'+t+'</span>':'';}
 // ป้ายจำนวนเคสต่อท้ายชื่อแพทย์ในช่องตาราง · short = ช่องแคบ (ปฏิทิน) แสดงแค่ "รับ 5"
-function opdCapTag(r,short){var q=opdOrCap(r);return q?'<span class="cap-t" title="'+esc(opdOrCapTxt(r))+'">'+(short?'รับ '+q.n:'รับ '+q.n+' เคส/'+(q.u==='s'?'ช่วง':'วัน'))+'</span>':'';}
+function opdCapTag(r,short){return opdCapTagQ(opdOrCap(r),short);}
+function opdRoomCapTag(ri,short){return opdCapTagQ(opdRoomCap(ri),short);}
 function opdNotes(){
   var out=[];
+  opdRooms().forEach(function(rn,ri){var c=opdCapTxtQ(opdRoomCap(ri));if(c)out.push({k:rn,c:c,t:''});});
   opdOrRows().forEach(function(rn,r){var t=opdOrNote(r),c=opdOrCapTxt(r);if(t||c)out.push({k:rn,c:c,t:t});});
   if(OPD.settings.note)out.push({k:'',t:OPD.settings.note});
   return out;
@@ -3684,12 +3691,18 @@ function opdNotesHTML(){
 }
 function opdOpenNotes(){
   var rows=opdOrRows(),h='<div class="mhd"><div class="mtl">📝 หมายเหตุตารางออกตรวจ</div><button class="mcl" onclick="closeModal(\'opdModal\')" type="button">✕</button></div>'
-    +'<p class="set-sub" style="margin-bottom:12px;">ใส่จำนวนเคสที่รับได้ และหมายเหตุของแต่ละแถว · แสดงใต้ปฏิทิน ใต้ตารางประจำสัปดาห์ และตอนพิมพ์/บันทึก PDF · เว้นว่าง = ไม่แสดง</p>';
+    +'<p class="set-sub" style="margin-bottom:12px;">ใส่จำนวนเคสสูงสุด (MAX) ที่รับได้ และหมายเหตุของแต่ละแถว · แสดงใต้ปฏิทิน ใต้ตารางประจำสัปดาห์ และตอนพิมพ์/บันทึก PDF · เว้นว่าง = ไม่แสดง</p>';
+  var capIn=function(cls,r,q,du){
+    return '<span class="nt-cap">รับได้ MAX <input class="fi '+cls+'" data-r="'+r+'" type="number" inputmode="numeric" min="0" max="999" placeholder="–" value="'+(q?q.n:'')+'"> เคส/'
+      +'<select class="fs '+cls+'u" data-r="'+r+'"><option value="d"'+((q?q.u:du)==='d'?' selected':'')+'>วัน</option><option value="s"'+((q?q.u:du)==='s'?' selected':'')+'>ช่วง</option></select></span>';
+  };
+  opdRooms().forEach(function(rn,ri){
+    h+='<div class="fg nt-row"><div class="nt-hd"><label class="fl" style="margin:0;">'+esc(rn)+' (OPD)</label>'+capIn('opd-rcap',ri,opdRoomCap(ri),'s')+'</div></div>';
+  });
   rows.forEach(function(rn,r){
     var q=opdOrCap(r);
     h+='<div class="fg nt-row"><div class="nt-hd"><label class="fl" style="margin:0;">'+esc(rn)+'</label>'
-      +'<span class="nt-cap">รับได้ <input class="fi opd-cap" data-r="'+r+'" type="number" inputmode="numeric" min="0" max="999" placeholder="–" value="'+(q?q.n:'')+'"> เคส/'
-      +'<select class="fs opd-capu" data-r="'+r+'"><option value="d"'+(!q||q.u==='d'?' selected':'')+'>วัน</option><option value="s"'+(q&&q.u==='s'?' selected':'')+'>ช่วง</option></select></span></div>'
+      +capIn('opd-cap',r,q,'d')+'</div>'
       +'<textarea class="fta opd-nt" data-r="'+r+'" rows="2" placeholder="'+(/consult/i.test(rn)?'เช่น รับ consult เฉพาะเคส airway / FB / epistaxis':'เช่น รับเฉพาะเคสนัด')+'">'+esc(opdOrNote(r))+'</textarea></div>';
   });
   h+='<div class="fg"><label class="fl">หมายเหตุทั่วไป</label><textarea class="fta" id="opdNtGen" rows="2" placeholder="เช่น ไม่รับ consult รับเคสนัดอย่างเดียว">'+esc(OPD.settings.note||'')+'</textarea></div>'
@@ -3710,8 +3723,15 @@ function opdSaveNotes(){
   for(var r2=0;r2<O.rows.length;r2++)q[r2]=q[r2]||null;
   while(q.length&&!q[q.length-1])q.pop();
   if(JSON.stringify(q)!==JSON.stringify(O.q||[])){if(q.length)O.q=q;else delete O.q;if(ch.indexOf('or')<0)ch.push('or');}
+  var rq=[];
+  document.querySelectorAll('#opdModalBox .opd-rcap').forEach(function(t){
+    var r=+t.dataset.r,v=Math.round(+t.value);
+    rq[r]=v>0?{n:Math.min(v,999),u:document.querySelector('#opdModalBox .opd-rcapu[data-r="'+r+'"]').value}:null;
+  });
+  while(rq.length&&!rq[rq.length-1])rq.pop();
+  if(JSON.stringify(rq)!==JSON.stringify(OPD.settings.rq||[])){if(rq.length)OPD.settings.rq=rq;else delete OPD.settings.rq;ch.push('settings');}
   var g=document.getElementById('opdNtGen').value.trim();
-  if(g!==(OPD.settings.note||'')){OPD.settings.note=g;ch.push('settings');var ci=document.getElementById('opdCfgNote');if(ci)ci.value=g;}
+  if(g!==(OPD.settings.note||'')){OPD.settings.note=g;if(ch.indexOf('settings')<0)ch.push('settings');var ci=document.getElementById('opdCfgNote');if(ci)ci.value=g;}
   closeModal('opdModal');
   if(ch.length){opdMark(ch);renderOpd();toast('✅ บันทึกหมายเหตุแล้ว','ok');}
 }
@@ -3949,7 +3969,7 @@ function opdAgChip(i,ri,ses,s,all){
     cls+=' fill'+(lv?' lv':'')+(f?(f===v.d?' hl':' dim'):'');
     inner='<span class="ag-n">'+esc(d?opdShort(d.name):'?')+'</span>'
       +(v.t?'<span class="os-t">'+esc(v.t)+'</span>':'')+(lv?'<span class="os-w">ลา</span>':'')
-      +(chg?'<span class="os-tp '+chg.c+'">'+chg.t+'</span>':'');
+      +(chg?'<span class="os-tp '+chg.c+'">'+chg.t+'</span>':'')+opdRoomCapTag(ri,true);
     return '<span class="'+cls+'" style="--dc:'+(d?d.color:'#888')+'">'+inner+'</span>';
   }
   var g=opdGhost(i,ri,ses,s),gd=g&&opdDoc(g.d);
@@ -4084,6 +4104,7 @@ function opdSlotHTML(i,ri,ses,s,seen,mode){
     name=opdNameHTML(d?opdShort(d.name):'(ไม่พบชื่อ)');
     if(v.t)extra+='<span class="os-t">'+esc(v.t)+'</span>';
     if(mode==='all')extra+='<span class="os-ad">ทั้งวัน</span>';
+    extra+=opdRoomCapTag(ri,true);
     var chg=(mode==='all'?OPD_SES:[ses]).map(function(x){return opdChgInfo(i,ri,x,v.d);}).filter(Boolean)[0];
     if(chg)extra+='<span class="os-tp '+chg.c+'" title="'+esc(chg.s)+'">'+chg.t+'</span>';
     if(opdLeave(v.d,i)){cls+=' lv';extra+='<span class="os-w">ลา</span>';}
@@ -4220,7 +4241,7 @@ function opdWeekHTML(y,m,interactive){
         order.forEach(function(id){
           var g=by[id],d=opdDoc(id),f=interactive&&opdFocus;
           h+='<div class="wk-e'+(f?(f===id?' hl':' dim'):'')+'" style="--dc:'+d.color+'"><div class="wk-e1"><b'+(interactive?' onclick="event.stopPropagation();opdSetFocus(\''+id+'\')"':'')+'>'+esc(opdShort(d.name))+'</b>'
-            +(g.t?'<em>'+esc(g.t)+'</em>':'')+'</div>'
+            +(g.t?'<em>'+esc(g.t)+'</em>':'')+opdRoomCapTag(ri)+'</div>'
             +'<div class="wk-e2">'+(g.all.length===days.length?'ทุกสัปดาห์':'วันที่ '+g.all.join(', '))+'</div>'
             +(g.lv.length?'<span class="wk-e3">ลา '+g.lv.join(', ')+' '+MS[m]+'</span>':'')+'</div>';
         });
@@ -4961,7 +4982,7 @@ function renderOpdTpl(){
         var key=dw+'|'+ri+'-'+ses,d=opdDoc(e.d),m=H[ses][x];
         if(all){var mp=H.pm[L.pm.findIndex(function(o){return same(o,e);})];if(mp)m={n:m.n+mp.n,ok:m.ok+mp.ok};}
         return '<span class="ot-e'+(all?' all':'')+'" draggable="true" data-key="'+key+'" data-x="'+x+'"'+(all?' data-all="1"':'')+' onclick="event.stopPropagation();opdOpenTpl(\''+key+'\','+x+')" style="--dc:'+(d?d.color:'#888')+'">'
-          +esc(d?opdShort(d.name):'(ไม่พบชื่อ)')+(e.t?' <span class="os-t">'+esc(e.t)+'</span>':'')+(all?' <span class="os-ad">ทั้งวัน</span>':'')
+          +esc(d?opdShort(d.name):'(ไม่พบชื่อ)')+(e.t?' <span class="os-t">'+esc(e.t)+'</span>':'')+(all?' <span class="os-ad">ทั้งวัน</span>':'')+' '+opdRoomCapTag(ri)
           +(e.w&&e.w.length?'<i>'+opdWeeksTxt(e.w,dw)+'</i>':'')
           +(m.n&&m.ok<m.n?'<span class="ot-m'+(m.ok?' part':' no')+'">ปฏิทินตรง '+m.ok+'/'+m.n+' วัน</span>':'')+'</span>';
       };
@@ -5244,7 +5265,7 @@ function opdDelRoom(){
   });
   Object.keys(OPD.template).forEach(function(k){if(k.split('|')[1].split('-')[0]===String(last))delete OPD.template[k];});
   opdMonthsEach(function(mo,ym){Object.keys(mo.t||{}).forEach(function(k){if(k.split('|')[1].split('-')[0]===String(last)){delete mo.t[k];keys.push('m'+ym);}});});
-  OPD.settings.rooms=r.slice(0,last);opdUndoStack=[];
+  OPD.settings.rooms=r.slice(0,last);if(OPD.settings.rq){OPD.settings.rq=OPD.settings.rq.slice(0,last);if(!OPD.settings.rq.some(Boolean))delete OPD.settings.rq;}opdUndoStack=[];
   opdMark(keys);renderOpd();
 }
 function opdSetCfg(k,val){
