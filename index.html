@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ENT OR Schedule · v7.4</title>
+<title>ENT OR Schedule · v7.5</title>
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E3A5F">
@@ -1060,14 +1060,14 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 /* ── หน้ากระดาษของไฟล์ PDF (สร้างโดย opdPf… ดู opdSavePdf) — พื้นขาว สีคงที่ ไม่ตามธีมหน้าจอ ──
    ทั้งก้อนนี้ถูกฝังในภาพหน้ากระดาษด้วย จึงต้องครบในตัวเอง: ห้ามพึ่งตัวแปรสีหรือคลาสอื่นของเว็บ */
 .pf-pg,.pf-pg *{box-sizing:border-box;margin:0;padding:0;overflow-wrap:anywhere;}
-.pf-pg{--nf:12px;display:flex;flex-direction:column;background:#fff;color:#25344A;font:400 12px/1.3 OpdPdf,sans-serif;text-align:left;-webkit-text-size-adjust:100%;text-size-adjust:100%;}
+.pf-pg{--nf:12px;display:flex;flex-direction:column;background:#fff;color:#25344A;font:400 12px/1.3 OpdPdf,sans-serif;text-align:left;-webkit-text-size-adjust:100%;text-size-adjust:100%;forced-color-adjust:none;}
 .pf-h{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 16px;padding-bottom:5px;color:#1E3A5F;}
 .pf-h b{font-size:20px;}
 .pf-h span{font-size:13px;color:#43536B;}
 .pf-h i{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:#E8A838;}
 .pf-h i.pm{background:#6E9BD6;}
 .pf-h strong{margin-left:auto;font-size:27px;line-height:1.2;}
-.pf-g{flex:1;min-height:0;display:grid;border:1px solid #1E3A5F;}
+.pf-g{flex:1;min-height:0;display:grid;border:1px solid #1E3A5F;border-bottom:0;}
 .pf-hd{display:flex;flex-direction:column;justify-content:center;padding:2px 4px;border-left:1px solid #56708F;background:#1E3A5F;color:#fff;font-size:15px;font-weight:700;text-align:center;}
 .pf-hd small{font-size:11px;font-weight:400;}
 .pf-sh{border-left:1px solid #9FB0C4;background:#FBF0D3;color:#6B4700;font-size:12px;font-weight:700;text-align:center;}
@@ -1118,7 +1118,9 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .pf-g .top{border-top:2px solid #1E3A5F;}
 /* หมายเหตุ: อยู่ในช่องว่างของปฏิทิน (.pf-bl) หรือแถบล่างของหน้า */
 .pf-nt{flex:1;min-width:0;padding:4px 10px 6px;border:1px solid #DFC98C;border-radius:4px;background:#FFFAEA;font-size:var(--nf);line-height:1.35;}
-.pf-pg>.pf-nt{flex:none;margin-top:6px;}
+/* แถวสุดท้ายของตาราง = เส้นล่าง + แถบหมายเหตุ (ถ้ามี) + แถบเช็ค 4px สีชมพูใต้ขอบกระดาษ (opdPfShot ใช้ดูว่าตารางลงครบหน้า แล้วลบออก) */
+.pf-z{grid-area:-1/1/auto/-1;display:flex;margin:0 -1px;border-top:1px solid #1E3A5F;border-bottom:4px solid #F0F;background:#fff;}
+.pf-z>.pf-nt{margin-top:6px;}
 .pf-nt>b{color:#6B4700;font-size:14px;}
 .pf-nl{columns:auto 230px;column-gap:20px;}
 .pf-ni{display:flex;align-items:baseline;gap:6px;padding-top:2px;break-inside:avoid;}
@@ -1136,7 +1138,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
   <div class="sb-logo">
     <div class="ico">🏥</div>
     <h2>ENT OR Schedule</h2>
-    <p>แผนก หู คอ จมูก · v7.4</p>
+    <p>แผนก หู คอ จมูก · v7.5</p>
     <div class="sb-editor" id="sbEditor" onclick="openEditorModal()" title="Email ผู้แก้ไข — กดเพื่อเปลี่ยน"></div>
   </div>
   <div class="nav-sec">
@@ -5772,17 +5774,19 @@ function opdPfTpl(y,m){
   });
 }
 function opdPfPage(host,title,right,body){
-  var S=OPD.settings,p=document.createElement('div');p.className='pf-pg';p.lang='th';p.style.cssText='position:fixed;left:-20000px;top:0;';
+  var S=OPD.settings,p=document.createElement('div'),z=document.createElement('div');p.className='pf-pg';p.lang='th';p.style.cssText='position:fixed;left:-20000px;top:0;';
   p.innerHTML='<div class="pf-h"><b>'+esc(title)+'</b><span>'+esc(S.unit)+'</span><span><i></i>เช้า '+esc(S.am)+'</span><span><i class="pm"></i>บ่าย '+esc(S.pm)+'</span><strong>'+esc(right)+'</strong></div>'+body;
-  host.appendChild(p);return p;
+  z.className='pf-z';if(p.children[2])z.appendChild(p.children[2]); // body = ตาราง + แถบหมายเหตุล่าง (ถ้ามี)
+  p.children[1].appendChild(z);host.appendChild(p);return p;
 }
-// กว้าง w px สูงตามสัดส่วน A4 (หักขอบ 6 มม. = 285×198) แล้วใส่ได้ครบไหม · เลย 1180px ชื่อยาวมากให้ย่อเฉพาะชื่อ ไม่ย่อทั้งตาราง
-function opdPfLong(p){return [].filter.call(p.querySelectorAll('.pf-n'),function(e){return e.scrollWidth>e.clientWidth;});}
+// กว้าง w px สูงตามสัดส่วน A4 (หักขอบ 6 มม. = 285×198) + แถบเช็คท้ายหน้า 4px
+function opdPfSize(p,w,less){p.style.width=w+'px';p.style.height=Math.round(w*198/285)+4-(less||0)+'px';}
+// กว้าง w แล้วใส่ได้ครบไหม · เลย 1180px ชื่อยาวมากให้ย่อเฉพาะชื่อ ไม่ย่อทั้งตาราง
+function opdPfLong(p){return [].filter.call(p.querySelectorAll('.pf-n'),function(e){return e.scrollWidth>e.clientWidth+1;});}
 function opdPfOk(p,w){
-  var h=Math.round(w*198/285),ok;
-  p.style.width=w+'px';p.style.height=h-1+'px'; // วัดที่เตี้ยกว่าจริง 1px: เบราว์เซอร์ปัดเศษ ล้นไม่ถึง 1px จะไม่เห็น แล้วไปทับเส้นขอบล่าง
-  ok=[p,p.children[1]].every(function(e){return e.scrollHeight<=e.clientHeight;})&&(w>=1180||!opdPfLong(p).length);
-  p.style.height=h+'px';return ok;
+  opdPfSize(p,w,2); // วัดที่เตี้ยกว่าจริง 2px แต่ยอมให้เกินได้ 1px: หน้าที่ซูม (Safari) รายงานความสูงคลาดไป 1px ทั้งที่ลงพอดี
+  var ok=[p,p.children[1]].every(function(e){return e.scrollHeight<=e.clientHeight+1;})&&(w>=1180||!opdPfLong(p).length);
+  opdPfSize(p,w);return ok;
 }
 // จัดให้ตัวใหญ่ที่สุดที่ยังลงครบ 1 หน้า (w เล็ก = ตัวอักษรบนกระดาษใหญ่) แล้วขยายหมายเหตุถ้ายังมีที่ · คืน w
 function opdPfFit(p){
@@ -5825,16 +5829,24 @@ function opdPfFont(){
   })().catch(function(){_opdPfFont=null;return '';}));
 }
 // หน้ากระดาษ (HTML) → ภาพ ~300 dpi: ใส่ใน SVG พร้อม CSS และฟอนต์ ให้เบราว์เซอร์วาดลง canvas
+// ในภาพ เบราว์เซอร์จัดหน้าที่ 100% เสมอ แต่ตอนวัดขนาด (opdPfFit) ใช้อัตราขยายของจอ เช่น Windows 125% หรือซูมหน้าเว็บ
+// ผลต่างกันไม่ถึง 1px ก็ขึ้นบรรทัดใหม่จนตารางล้นหน้าได้ → ดูจากภาพที่วาดจริง: แถบเช็คหลุดจากขอบล่าง = ล้น ให้ย่อแล้ววาดใหม่
 async function opdPfShot(p,css){
-  var w=p.offsetWidth,h=p.offsetHeight,c=p.cloneNode(true),st=document.createElement('style'),cv=document.createElement('canvas'),im=new Image();
-  c.style.position=c.style.left=c.style.top='';st.textContent=css;c.insertBefore(st,c.firstChild);
-  var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><foreignObject width="100%" height="100%">'
-    +new XMLSerializer().serializeToString(c).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'')+'</foreignObject></svg>';
-  await new Promise(function(ok,no){im.onload=ok;im.onerror=function(){no(new Error('วาดหน้ากระดาษไม่ได้'));};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
-  cv.width=3300;cv.height=Math.round(3300*h/w);
-  var g=cv.getContext('2d'),draw=function(){g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);};
-  draw();await new Promise(function(ok){setTimeout(ok,200);});draw(); // iPhone/iPad: ฟอนต์ในภาพพร้อมช้ากว่าภาพ วาดซ้ำอีกรอบ
-  return cv;
+  var cv=document.createElement('canvas'),g=cv.getContext('2d');
+  for(var n=1;n<10;n++){
+    var w=parseInt(p.style.width),h=parseInt(p.style.height),c=p.cloneNode(true),st=document.createElement('style'),im=new Image();
+    c.style.position=c.style.left=c.style.top='';st.textContent=css;c.insertBefore(st,c.firstChild);
+    var svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+w+'" height="'+h+'"><foreignObject width="100%" height="100%">'
+      +new XMLSerializer().serializeToString(c).replace(/[\x00-\x08\x0B\x0C\x0E-\x1F]/g,'')+'</foreignObject></svg>';
+    await new Promise(function(ok,no){im.onload=ok;im.onerror=function(){no(new Error('วาดหน้ากระดาษไม่ได้'));};im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg);});
+    cv.width=3300;cv.height=Math.round(3300*h/w);
+    var draw=function(){g.fillStyle='#fff';g.fillRect(0,0,cv.width,cv.height);g.drawImage(im,0,0,cv.width,cv.height);};
+    draw();await new Promise(function(ok){setTimeout(ok,200);});draw(); // iPhone/iPad: ฟอนต์ในภาพพร้อมช้ากว่าภาพ วาดซ้ำอีกรอบ
+    var y=cv.height*(h-4)/h,q=g.getImageData(20,Math.ceil(y)+1,1,1).data; // จุดใต้เส้นล่างของตาราง ต้องเป็นสีของแถบเช็ค
+    if(q[0]>200&&q[1]<90&&q[2]>200){g.fillRect(0,Math.floor(y),cv.width,cv.height);return cv;}
+    opdPfSize(p,w+20*n);
+  }
+  throw new Error('ตารางยาวเกิน 1 หน้ากระดาษ ใช้ปุ่ม 🖨️ พิมพ์ แทนได้');
 }
 async function opdSavePdf(mode){
   var y=opdYr,m=opdMo,ml=MTH[m]+' '+(y+543),host=document.createElement('div');
@@ -5853,7 +5865,8 @@ async function opdSavePdf(mode){
     var pdf=new window.jspdf.jsPDF({orientation:'landscape',unit:'mm',format:'a4'});
     for(var x=0;x<pages.length;x++){
       if(x)pdf.addPage();
-      pdf.addImage((await opdPfShot(pages[x],css)).toDataURL('image/jpeg',0.92),'JPEG',6,6,285,198);
+      var cv=await opdPfShot(pages[x],css);
+      pdf.addImage(cv.toDataURL('image/jpeg',0.92),'JPEG',6,6,285,285*cv.height/cv.width);
     }
     var name=(mode==='tpl'?'แม่แบบตาราง OPD ':'ตาราง OPD ')+ml+'.pdf';
     // ดาวน์โหลดเองพร้อมชื่อไฟล์ภาษาไทย · เปิดในแท็บใหม่ถ้าเบราว์เซอร์ไม่ยอมดาวน์โหลด
