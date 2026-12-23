@@ -1,4 +1,4 @@
-const CACHE = 'ent-or-v7.3';
+const CACHE = 'ent-or-v7.4';
 const ASSETS = [
   './index.html',
   './manifest.json',
