@@ -3803,11 +3803,16 @@ function opdCapSave(all){
   if(C.i&&C.kind==='or')renderOpdOrDay();else closeModal('opdModal');
   toast(all?'✅ ใช้ MAX/หมายเหตุนี้ทุกวันของ '+rn+' แล้ว':'✅ บันทึก MAX/หมายเหตุ · '+(C.i?opdFmt(C.i):'ทุกวัน'+DTH[C.dw])+' แล้ว','ok');
 }
-// หมายเหตุเฉพาะวันของเดือน — แถว/แพทย์/ข้อความเดียวกันรวมเป็นบรรทัดเดียว
+// หมายเหตุที่ตั้งรายวัน/ในแม่แบบ ของเดือนนั้น — บอกเป็น "วันพุธ สัปดาห์ที่ 1, 3" (นับสัปดาห์แบบเดียวกับแม่แบบ)
+// วัน/แถว/แพทย์/ข้อความเดียวกันรวมเป็นบรรทัดเดียว เรียงจันทร์ → อาทิตย์
 function opdDayNotes(y,m){
-  var L=[],by={};
-  var add=function(i,k,c,t){var id=k+'|'+c+'|'+t,o=by[id];if(!o){o=by[id]={k:k,c:c,t:t,ds:[]};L.push(o);}var n=parseD(i).getDate();if(o.ds.indexOf(n)<0)o.ds.push(n);};
-  opdMonthIsos(y,m).forEach(function(i){
+  var L=[],by={},isos=opdMonthIsos(y,m);
+  var add=function(i,k,c,t){
+    var dw=parseD(i).getDay(),id=[dw,k,c,t].join('|'),o=by[id],n=opdNth(i);
+    if(!o){o=by[id]={dw:dw,k:k,c:c,t:t,w:[],x:L.length};L.push(o);}
+    if(o.w.indexOf(n)<0)o.w.push(n);
+  };
+  isos.forEach(function(i){
     if((!opdDayOf(i).q&&!OPD.settings.tq)||opdIsClosed(i))return;
     opdRooms().forEach(function(rn,ri){OPD_SES.forEach(function(ses){
       var v=opdCurOrGhost(i,ri+'-'+ses),d=v&&opdDoc(v.d);if(!d)return;
@@ -3818,7 +3823,13 @@ function opdDayNotes(y,m){
       var E=opdCapEff('or',i,r,ses);if(E.dt||(E.dn&&E.q))add(i,rn+(opdOrDay(i,r).split?' '+opdSesLbl(ses):'')+' · '+ids.map(function(x){return opdShort(opdDoc(x).name);}).join(' + '),E.dn?opdCapTxtQ(E.q):'',E.dt);
     });});
   });
-  return L.map(function(o){return {k:'วันที่ '+o.ds.join(', ')+' '+MS[m]+' · '+o.k,c:o.c,t:o.t};});
+  // ครบทุกครั้งที่เปิดตรวจ = "ทุกสัปดาห์" · เสาร์/อาทิตย์ปกติปิด จึงต้องครบทุกครั้งของเดือน
+  var every=function(o){
+    var n=isos.filter(function(i){var dw=parseD(i).getDay();return dw===o.dw&&(dw===0||dw===6||!opdIsClosed(i));}).length;
+    return n>1&&o.w.length===n;
+  };
+  L.sort(function(a,b){return (a.dw+6)%7-(b.dw+6)%7||a.x-b.x;});
+  return L.map(function(o){return {k:'วัน'+DTH[o.dw]+' '+opdWeeksTxt(every(o)?[]:o.w)+' · '+o.k,c:o.c,t:o.t};});
 }
 function opdNotes(y,m){
   var out=[];
