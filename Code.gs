@@ -532,8 +532,8 @@ function opdDiff(old, items) {
   const dn = id => { const d = docs.find(x => String(x.id) === String(id)); return d ? d.name : '?'; };
   const ses = s => s === 'am' ? 'เช้า' : s === 'pm' ? 'บ่าย' : s;
   const slotName = k => { const p = String(k).split('-'); return (rooms[+p[0]] || ('ห้อง ' + (+p[0] + 1))) + ' ' + ses(p[1]); };
-  const tplWho = list => (list || []).map(e => dn(e.d) + (e.t ? ' (' + e.t + ')' : '') + (e.w && e.w.length ? ' [สัปดาห์ ' + e.w.join(',') + ']' : '')).join(' / ') || '–';
-  const orWho = list => (list || []).map(e => (e.s === 'am' ? 'เช้า ' : e.s === 'pm' ? 'บ่าย ' : '') + ((e.d || []).map(dn).join('+') || 'งด') + (e.w && e.w.length ? ' [สัปดาห์ ' + e.w.join(',') + ']' : '')).join(' / ') || '–';
+  const tplWho = list => (list || []).map(e => dn(e.d) + (e.t ? ' (' + e.t + ')' : '') + (e.w && e.w.length ? ' [ครั้งที่ ' + e.w.join(',') + ' ของเดือน]' : '')).join(' / ') || '–';
+  const orWho = list => (list || []).map(e => (e.s === 'am' ? 'เช้า ' : e.s === 'pm' ? 'บ่าย ' : '') + ((e.d || []).map(dn).join('+') || 'งด') + (e.w && e.w.length ? ' [ครั้งที่ ' + e.w.join(',') + ' ของเดือน]' : '')).join(' / ') || '–';
   const orIds = v => (v || []).map(dn).join('+') || 'งด';
   const orDayWho = v => Array.isArray(v) || !v ? orIds(v) : ['am', 'pm'].filter(s => v[s]).map(s => (s === 'am' ? 'เช้า ' : 'บ่าย ') + orIds(v[s])).join(' / ');
   // MAX/หมายเหตุ {n,u,t}
