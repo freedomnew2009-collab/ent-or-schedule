@@ -796,6 +796,8 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .opd-notes ul{margin:0;padding-left:18px;}
 .opd-notes b{color:var(--t);}
 .wk-note .opd-notes{margin-top:0;}
+.cap-t{display:inline-block;flex-shrink:0;margin-left:3px;padding:0 6px;border-radius:8px;background:var(--gnd);color:var(--green);font-size:10.5px;font-weight:700;line-height:1.6;white-space:nowrap;vertical-align:middle;}
+.ag-c .cap-t{font-size:11px;}
 .orn-cap{display:inline-block;margin:3px 0 0 4px;padding:0 7px;border-radius:9px;background:var(--gnd);color:var(--green);font-size:11px;font-weight:700;line-height:1.6;white-space:nowrap;}
 .wk-orn .orn-cap,.ot-or td.dn .orn-cap{margin-left:0;}
 .ot-or td.dn{text-align:center;}
@@ -3519,7 +3521,7 @@ function opdOrHTML(y,m,interactive){
   var h='<div class="wk wk-or"><div class="wk-hd">ตาราง OR</div>';
   for(var dw=1;dw<=5;dw++)h+='<div class="wk-hd">'+DTH[dw]+'</div>';
   rows.forEach(function(rn,r){
-    h+='<div class="wk-orn"'+(interactive==='tpl'?' onclick="opdOrRowName('+r+')" title="แตะเพื่อเปลี่ยนชื่อแถว"':'')+'>'+esc(rn)+opdOrCapHTML(r)+(opdOrNote(r)?'<small class="orn-nt">'+esc(opdOrNote(r))+'</small>':'')+'</div>';
+    h+='<div class="wk-orn"'+(interactive==='tpl'?' onclick="opdOrRowName('+r+')" title="แตะเพื่อเปลี่ยนชื่อแถว"':'')+'>'+esc(rn)+(opdOrNote(r)?'<small class="orn-nt">'+esc(opdOrNote(r))+'</small>':'')+'</div>';
     for(var dw=1;dw<=5;dw++){
       var list=C[dw+'|'+r]||[];
       // วันที่เปลี่ยนเฉพาะวันนั้นในเดือนนี้
@@ -3528,7 +3530,7 @@ function opdOrHTML(y,m,interactive){
       if(!list.length&&!ex.length)h+=interactive?'<span class="ot-add">＋</span>':'';
       list.forEach(function(e){
         var d0=opdDoc((e.d||[])[0]);
-        h+='<div class="wk-e" style="--dc:'+(d0?d0.color:'#888')+'"><div class="wk-e1"><b>'+esc(opdOrNames(e))+'</b>'+(e.t?'<em>'+esc(e.t)+'</em>':'')+'</div>'
+        h+='<div class="wk-e" style="--dc:'+(d0?d0.color:'#888')+'"><div class="wk-e1"><b>'+esc(opdOrNames(e))+'</b>'+(e.t?'<em>'+esc(e.t)+'</em>':'')+opdCapTag(r)+'</div>'
           +'<div class="wk-e2">'+(e.s?opdSesLbl(e.s)+' · ':'')+esc(opdWeeksTxtM(e.w,dw,y,m))+'</div></div>';
       });
       ex.forEach(function(i){
@@ -3666,6 +3668,8 @@ function opdOrNote(r){var O=OPD.or||{};return String((O.n||[])[r]||'').trim();}
 function opdOrCap(r){var q=((OPD.or||{}).q||[])[r];return q&&+q.n>0?{n:+q.n,u:q.u==='s'?'s':'d'}:null;}
 function opdOrCapTxt(r,short){var q=opdOrCap(r);return q?(short?'รับ ':'รับได้ ')+q.n+' เคส/'+(q.u==='s'?'ช่วง':'วัน'):'';}
 function opdOrCapHTML(r){var t=opdOrCapTxt(r,true);return t?'<span class="orn-cap">'+t+'</span>':'';}
+// ป้ายจำนวนเคสต่อท้ายชื่อแพทย์ในช่องตาราง · short = ช่องแคบ (ปฏิทิน) แสดงแค่ "รับ 5"
+function opdCapTag(r,short){var q=opdOrCap(r);return q?'<span class="cap-t" title="'+esc(opdOrCapTxt(r))+'">'+(short?'รับ '+q.n:'รับ '+q.n+' เคส/'+(q.u==='s'?'ช่วง':'วัน'))+'</span>':'';}
 function opdNotes(){
   var out=[];
   opdOrRows().forEach(function(rn,r){var t=opdOrNote(r),c=opdOrCapTxt(r);if(t||c)out.push({k:rn,c:c,t:t});});
@@ -3976,7 +3980,7 @@ function opdAgendaHTML(y,m){
     });
     xr.forEach(function(R){
       var V=opdOrDay(i,R.r),nm=function(v){return v.d.filter(function(x){return opdDoc(x);}).map(function(x){var lv=opdLeave(x,i),n=esc(opdShort(opdDoc(x).name));return lv?'<s>'+n+'</s>':n;}).join(' + ');};
-      var one=function(v,all){var t=nm(v),d0=v.d.length&&opdDoc(v.d[0]);return t?'<span class="ag-c fill'+(all?' all':'')+'" style="--dc:'+(d0?d0.color:'#888')+'"><span class="ag-n">'+t+'</span></span>':'<span class="ag-c empty">–</span>';};
+      var one=function(v,all){var t=nm(v),d0=v.d.length&&opdDoc(v.d[0]);return t?'<span class="ag-c fill'+(all?' all':'')+'" style="--dc:'+(d0?d0.color:'#888')+'"><span class="ag-n">'+t+'</span>'+opdCapTag(R.r,true)+'</span>':'<span class="ag-c empty">–</span>';};
       var c=V.split?((nm(V.am)||nm(V.pm))?one(V.am)+one(V.pm):''):(nm(V)?one(V,true):'');
       if(c)rows+='<div class="ag-r"><span class="ag-rn x '+R.cls+'" title="'+esc(R.name)+'">'+R.b+'</span>'+c+'</div>';
     });
@@ -4061,8 +4065,8 @@ function opdCellOrHTML(i){
     var btn=function(v,ses){
       var ids=v.d.filter(function(x){return opdDoc(x);}),d0=ids.length&&opdDoc(ids[0]),hit=f&&ids.indexOf(f)>-1;
       return '<button type="button" class="os '+(ses||'span')+' oc-x'+(ids.length?' fill':' empty')+(f?(hit?' hl':' dim'):'')+'"'+(d0?' style="--dc:'+d0.color+'"':'')+' onclick="opdOpenOrDayAt(\''+i+'\','+R.r+(ses?',\''+ses+'\'':'')+')" title="'+esc(R.name)+(ses?' · '+opdSesLbl(ses):'')+(v.own?' · เปลี่ยนเฉพาะวันนี้':ids.length?' · ตามแม่แบบ':' · แตะเพื่อเพิ่มแพทย์วันนี้')+'">'
-        +'<small class="oc-xl">'+esc(R.name)+(ses?' · '+opdSesLbl(ses):'')+(opdOrCap(R.r)?' · รับ '+opdOrCap(R.r).n:'')+'</small>'
-        +'<span class="os-n">'+(ids.length?ids.map(function(x){var d=opdDoc(x),lv=opdLeave(x,i),n=esc(opdShort(d.name));return '<span>'+(lv?'<s>'+n+'</s>':n)+'</span>';}).join('<span>&nbsp;+&nbsp;</span>'):'–')+'</span>'
+        +'<small class="oc-xl">'+esc(R.name)+(ses?' · '+opdSesLbl(ses):'')+'</small>'
+        +'<span class="os-n">'+(ids.length?ids.map(function(x){var d=opdDoc(x),lv=opdLeave(x,i),n=esc(opdShort(d.name));return '<span>'+(lv?'<s>'+n+'</s>':n)+'</span>';}).join('<span>&nbsp;+&nbsp;</span>'):'–')+'</span>'+(ids.length?opdCapTag(R.r,true):'')
         +(v.own?'<span class="os-tp">เฉพาะวันนี้</span>':'')+'</button>';
     };
     h+='<div class="or orx '+R.cls+'"><span class="or-n" title="'+esc(R.name+(opdOrCap(R.r)?' · '+opdOrCapTxt(R.r):'')+(opdOrNote(R.r)?' — '+opdOrNote(R.r):''))+'">'+R.b+'</span>'
@@ -4980,13 +4984,13 @@ function renderOpdTpl(){
   // แถว OR / premium ต่อท้าย เหมือน PDF
   var C=opdOE();
   opdOrRows().forEach(function(rn,r){
-    h+='<tr class="ot-or"><td class="dn" onclick="opdOrRowName('+r+')" title="แตะเพื่อเปลี่ยนชื่อ/ลบแถว" style="cursor:pointer;"><span class="ot-rn or">'+esc(rn)+'</span>'+opdOrCapHTML(r)+(opdOrNote(r)?'<small class="orn-nt">'+esc(opdOrNote(r))+'</small>':'')+'</td>';
+    h+='<tr class="ot-or"><td class="dn" onclick="opdOrRowName('+r+')" title="แตะเพื่อเปลี่ยนชื่อ/ลบแถว" style="cursor:pointer;"><span class="ot-rn or">'+esc(rn)+'</span>'+(opdOrNote(r)?'<small class="orn-nt">'+esc(opdOrNote(r))+'</small>':'')+'</td>';
     // ทั้งวัน (ไม่ระบุช่วง) แสดงเต็มความกว้าง · ที่ระบุช่วงแยกคอลัมน์ เช้า | บ่าย เหมือนแถวห้องตรวจ
     DW.forEach(function(dw){
       var list=C[dw+'|'+r]||[],col={all:'',am:'',pm:''};
       list.forEach(function(e){
         var d0=opdDoc((e.d||[])[0]);
-        col[e.s||'all']+='<span class="ot-e'+(e.s?'':' all')+'" onclick="event.stopPropagation();opdOpenOr('+dw+','+r+(e.s?',\''+e.s+'\'':'')+')" style="--dc:'+(d0?d0.color:'#888')+';cursor:pointer;">'+esc(opdOrNames(e))+(e.t?' <span class="os-t">'+esc(e.t)+'</span>':'')+(e.s?'':' <span class="os-ad">ทั้งวัน</span>')+(e.w&&e.w.length?'<i>'+esc(opdWeeksTxtM(e.w,dw,opdYr,opdMo))+'</i>':'')+'</span>';
+        col[e.s||'all']+='<span class="ot-e'+(e.s?'':' all')+'" onclick="event.stopPropagation();opdOpenOr('+dw+','+r+(e.s?',\''+e.s+'\'':'')+')" style="--dc:'+(d0?d0.color:'#888')+';cursor:pointer;">'+esc(opdOrNames(e))+' '+opdCapTag(r)+(e.t?' <span class="os-t">'+esc(e.t)+'</span>':'')+(e.s?'':' <span class="os-ad">ทั้งวัน</span>')+(e.w&&e.w.length?'<i>'+esc(opdWeeksTxtM(e.w,dw,opdYr,opdMo))+'</i>':'')+'</span>';
       });
       h+='<td class="tp-c'+(opdOrOver(dw+'|'+r)?' tp-mo':'')+'">'+(opdOrOver(dw+'|'+r)?'<span class="tp-mob">เฉพาะเดือนนี้</span>':'')+(col.all?'<div class="tp-all">'+col.all+'</div>':'')+'<div class="tp-2">'
         +OPD_SES.map(function(ses){
