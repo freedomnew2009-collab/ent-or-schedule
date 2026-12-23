@@ -567,7 +567,9 @@ function opdDiff(old, items) {
       (A || []).forEach(d => { if (nids.indexOf(String(d.id)) < 0) ch.push('ลบ ' + d.name); });
     } else if (k === 'settings') {
       item = 'ค่าตั้ง OPD';
-      ch = mapDiff(A, B, x => x, v => cut(Array.isArray(v) ? v.map(q => q && typeof q === 'object' ? capTxt(q) : (q || '–')).join(', ') : v));
+      const tq = v => Object.assign({}, v || {}, { tq: undefined });
+      const tqName = x => { const p = x.split('|'); return (DAY_TH[+p[0]] || p[0]) + ' ' + (p[1].charAt(0) === 'r' ? (orRows[+p[1].slice(1)] || p[1]) : slotName(p[1]) + ' ' + dn(p[2])); };
+      ch = mapDiff((A || {}).tq, (B || {}).tq, tqName, capTxt).concat(mapDiff(tq(A), tq(B), x => x, v => cut(Array.isArray(v) ? v.map(q => q && typeof q === 'object' ? capTxt(q) : (q || '–')).join(', ') : v)));
     } else if (k === 'template') {
       item = 'แม่แบบรายสัปดาห์';
       ch = mapDiff(A, B, x => { const p = x.split('|'); return (DAY_TH[+p[0]] || p[0]) + ' ' + slotName(p[1]); }, tplWho);
