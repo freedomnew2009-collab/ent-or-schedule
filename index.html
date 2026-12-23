@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ENT OR Schedule · v7.1</title>
+<title>ENT OR Schedule · v7.2</title>
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E3A5F">
@@ -1086,7 +1086,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
   <div class="sb-logo">
     <div class="ico">🏥</div>
     <h2>ENT OR Schedule</h2>
-    <p>แผนก หู คอ จมูก · v7.1</p>
+    <p>แผนก หู คอ จมูก · v7.2</p>
     <div class="sb-editor" id="sbEditor" onclick="openEditorModal()" title="Email ผู้แก้ไข — กดเพื่อเปลี่ยน"></div>
   </div>
   <div class="nav-sec">
@@ -3039,6 +3039,7 @@ async function pullSheet(mode){
       opdMigrateConsult();
       opdMigrateOrOrder();
       opdMigrateTplOne();
+      if(mode==='full')opdMigrateWk(); // ต้องมีวันลาครบก่อน (โหลดเฉพาะ full)
     }
 
     clearTimeout(ldrTimeout);
@@ -3509,7 +3510,7 @@ function opdOrNames(e){return (e.d||[]).map(function(id){var d=opdDoc(id);return
 // OR ของวันที่ i แถว r: ที่เปลี่ยนเฉพาะวันนั้น (own) หรือตามแม่แบบ
 // ses = 'am'/'pm' → เฉพาะช่วงนั้น (รายการที่ไม่ระบุช่วง e.s = ทั้งวัน) · ไม่ส่ง = ทุกช่วงรวมกัน
 function opdOrTpl(i,r,ses){
-  var dt=parseD(i),nth=Math.ceil(dt.getDate()/7),list=opdOrL(dt.getDay()+'|'+r,dt.getFullYear(),dt.getMonth()),ids=[],t='';
+  var dt=parseD(i),nth=opdNth(i),list=opdOrL(dt.getDay()+'|'+r,dt.getFullYear(),dt.getMonth()),ids=[],t='';
   list.forEach(function(e){if((!ses||!e.s||e.s===ses)&&(!e.w||!e.w.length||e.w.indexOf(nth)>-1)){(e.d||[]).forEach(function(x){if(ids.indexOf(x)<0)ids.push(x);});if(e.t&&!t)t=e.t;}});
   return {d:ids,t:t,own:0};
 }
@@ -3610,11 +3611,11 @@ function opdOrDaySet(i,id){
   if(v)o[r]=v;else{delete o[r];if(!Object.keys(o).length)delete d.or;}
   opdTidy(i);opdCommit([i]);renderOpdOrDay();
 }
-// รายการในแม่แบบ → "พุธที่ 1, 3 (6, 20 ม.ค.)" = พุธครั้งที่ 1 และ 3 ของเดือน (ไม่ใช่เลขสัปดาห์ในปฏิทิน)
+// รายการในแม่แบบ → "สัปดาห์ที่ 3, 4 (11, 18 ม.ค.)"
 function opdWeeksTxtM(w,dw,y,m){
   if(!w||!w.length)return 'ทุกสัปดาห์';
   var ws=w.slice().sort(),ds=ws.map(function(n){return opdNthDate(dw,n,y,m);}).filter(Boolean);
-  return DTH[dw]+'ที่ '+ws.join(', ')+' ('+(ds.length?ds.join(', ')+' '+MS[m]:'ไม่มี')+')';
+  return opdWkName(dw,y,m)+ws.join(', ')+' ('+(ds.length?ds.join(', ')+' '+MS[m]:'ไม่มี')+')';
 }
 var opdOrCur=null,opdOrNew={d:[],w:[],t:'',s:''};
 // ses = 'am'/'pm' แตะจากคอลัมน์เช้า/บ่าย · ไม่ส่ง = ทั้งวัน
@@ -3634,8 +3635,8 @@ function renderOpdOrModal(){
   h+='<div class="opd-sec">ช่วงเวลา</div><div class="opd-row">'+['','am','pm'].map(function(x){
     return '<button type="button" class="chk-chip'+(N.s===x?' on':'')+'" onclick="opdOrNew.s=\''+x+'\';renderOpdOrModal()">'+opdSesLbl(x)+(x?' <small>'+esc(opdSesTime(x)||'')+'</small>':'')+'</button>';
   }).join('')+'</div>';
-  h+='<div class="opd-sec">วัน'+DTH[O.dw]+'ไหนของเดือน</div><div class="opd-row"><button type="button" class="chk-chip'+(!N.w.length?' on':'')+'" onclick="opdOrWeek(0)">ทุกสัปดาห์</button>'
-    +[1,2,3,4,5].map(function(n){return '<button type="button" class="chk-chip'+(N.w.indexOf(n)>-1?' on':'')+'" onclick="opdOrWeek('+n+')">'+DTH[O.dw]+'ที่ '+n+' <small>('+opdNthLbl(O.dw,n,opdYr,opdMo)+')</small></button>';}).join('')+'</div>';
+  h+='<div class="opd-sec">'+(opdWkOld(opdYr,opdMo)?'วัน'+DTH[O.dw]+'ไหนของเดือน':'สัปดาห์ไหนของเดือน (นับตามแถวปฏิทิน)')+'</div><div class="opd-row"><button type="button" class="chk-chip'+(!N.w.length?' on':'')+'" onclick="opdOrWeek(0)">ทุกสัปดาห์</button>'
+    +opdWkChips(O.dw,opdYr,opdMo,N.w,'opdOrWeek(')+'</div>';
   h+='<div class="fg"><label class="fl">หมายเหตุ (ถ้ามี)</label><input class="fi" id="opdOrT" value="'+esc(N.t)+'" placeholder="เช่น เคสใหญ่, นอกเวลา" oninput="opdOrNew.t=this.value"></div>';
   h+='<div class="mft"><button class="bss" onclick="opdCapDone()" type="button">ปิด</button><button class="bs" onclick="opdOrAdd()" type="button">＋ เพิ่มลงตาราง OR</button></div>';
   if(opdScope()==='month'&&opdOrOver(key))h=h.replace('<div class="mft">','<div class="mft"><button class="bss" onclick="opdOrReset()" type="button">↩️ ใช้ตามแม่แบบหลัก</button>');
@@ -4456,7 +4457,7 @@ function renderOpdMoveBar(){
   var el=document.getElementById('opdMoveBar');if(!el)return;
   if(!opdMoveSrc){el.classList.remove('show');el.innerHTML='';return;}
   var M=opdMoveSrc,v=opdCurOrGhost(M.i,M.k),d=v&&opdDoc(v.d),r=+M.k.split('-')[0];
-  el.innerHTML='<span>↔️ กำลังย้าย <b>'+esc(d?opdShort(d.name):'')+'</b> ('+opdFmt(M.i)+' · '+esc(M.whole?opdRooms()[r]+' ทั้งวัน':opdSlotName(M.k))+')<br><b>แตะช่องปลายทาง</b> — '+(M.sync===true?'<b>ย้ายทุกสัปดาห์ของเดือนนี้</b>':Array.isArray(M.sync)?'ย้ายวัน'+DTH[parseD(M.i).getDay()]+'ที่ '+M.sync.join(', ')+' ของเดือนนี้':'ย้ายเฉพาะวันนั้น')+' · ถ้าช่องนั้นมีแพทย์อยู่จะสลับกัน</span>'
+  el.innerHTML='<span>↔️ กำลังย้าย <b>'+esc(d?opdShort(d.name):'')+'</b> ('+opdFmt(M.i)+' · '+esc(M.whole?opdRooms()[r]+' ทั้งวัน':opdSlotName(M.k))+')<br><b>แตะช่องปลายทาง</b> — '+(M.sync===true?'<b>ย้ายทุกสัปดาห์ของเดือนนี้</b>':Array.isArray(M.sync)?'ย้าย'+opdWkDays(parseD(M.i).getDay(),M.sync,parseD(M.i).getFullYear(),parseD(M.i).getMonth())+' ของเดือนนี้':'ย้ายเฉพาะวันนั้น')+' · ถ้าช่องนั้นมีแพทย์อยู่จะสลับกัน</span>'
     +'<button class="bss" onclick="opdCancelMove()" type="button">ยกเลิก</button>';
   el.classList.add('show');
 }
@@ -4640,14 +4641,14 @@ function renderOpdSlotModal(){
   var cd=cur||gd;
   if(cd)h+=opdCapBox('rm',i,ri,P.all?null:ses,cd.id,opdShort(cd.name));
   if(wd){
-    var nth=opdNth(i),W=Array.isArray(P.sync)?P.sync:null;
+    var nth=opdNth(i),W=Array.isArray(P.sync)?P.sync:null,wy=parseD(i).getFullYear(),wm=parseD(i).getMonth();
     h+='<div class="opd-sec">เปลี่ยนเฉพาะวันนี้ หรือทุกสัปดาห์?</div><div class="opd-mode">'
       +'<button type="button" class="'+(!P.sync?'on':'')+'" onclick="opdPickSync(false)">📅 เฉพาะวันนี้<small>'+esc(opdFmt(i))+'</small></button>'
       +'<button type="button" class="'+(P.sync===true?'on':'')+'" onclick="opdPickSync(true)">🔁 ทุกสัปดาห์<small>ทุกวัน'+DTH[dw]+'</small></button>'
       +'<button type="button" class="'+(W?'on':'')+'" onclick="opdPickSync(['+nth+'])">🗓️ บางสัปดาห์<small>เลือกได้</small></button></div>';
-    if(W)h+='<div class="opd-row">'+[1,2,3,4,5].map(function(n){return '<button type="button" class="chk-chip'+(W.indexOf(n)>-1?' on':'')+'" onclick="opdPickWeek('+n+')">'+DTH[dw]+'ที่ '+n+' <small>('+opdNthLbl(dw,n,parseD(i).getFullYear(),parseD(i).getMonth())+(n===nth?' · วันนี้':'')+')</small></button>';}).join('')+'</div>';
+    if(W)h+='<div class="opd-row">'+opdWkChips(dw,wy,wm,W,'opdPickWeek(',nth)+'</div>';
     h+='<div class="opd-mh" style="margin:-2px 0 12px;">'
-      +(!P.sync?'เปลี่ยนแค่วันนี้ แม่แบบไม่เปลี่ยน':P.sync===true?'วัน'+DTH[dw]+'ทุกสัปดาห์ของเดือนนี้เปลี่ยน (ปรับแม่แบบเฉพาะเดือนนี้) · เดือนอื่นยังตามแม่แบบหลัก':'เปลี่ยนเฉพาะวัน'+DTH[dw]+'ที่ '+W.join(', ')+' ของเดือนนี้ · สัปดาห์อื่นคงเดิม')
+      +(!P.sync?'เปลี่ยนแค่วันนี้ แม่แบบไม่เปลี่ยน':P.sync===true?'วัน'+DTH[dw]+'ทุกสัปดาห์ของเดือนนี้เปลี่ยน (ปรับแม่แบบเฉพาะเดือนนี้) · เดือนอื่นยังตามแม่แบบหลัก':'เปลี่ยนเฉพาะ'+opdWkDays(dw,W,wy,wm)+' ของเดือนนี้ · สัปดาห์อื่นคงเดิม')
       +' · <a href="#" onclick="opdSlotTpl();return false;" style="color:var(--teal);">🧩 ดูแม่แบบช่องนี้</a></div>';
   }
   var sp=P.all?'all':ses;
@@ -4797,9 +4798,9 @@ function opdDaySet(act){
 }
 
 // ── สร้างอัตโนมัติจากแม่แบบ ──
-// e.w=[1,3] = ครั้งที่ 1 และ 3 ของวันนั้นในเดือน เช่น จันทร์ที่ตรงกับวันที่ 1–7 = จันทร์ที่ 1 (คนละอย่างกับเลขสัปดาห์ในปฏิทิน opdWkNo)
-function opdTplPick(i,ri,ses){
-  var dt=parseD(i),nth=Math.ceil(dt.getDate()/7),list=opdTplL(dt.getDay()+'|'+ri+'-'+ses,dt.getFullYear(),dt.getMonth());
+// e.w=[1,3] = เฉพาะสัปดาห์ที่ 1 และ 3 ของเดือน (opdNth) · nth ส่งมา = เจาะจงเลขสัปดาห์เอง
+function opdTplPick(i,ri,ses,nth){
+  nth=nth||opdNth(i);var dt=parseD(i),list=opdTplL(dt.getDay()+'|'+ri+'-'+ses,dt.getFullYear(),dt.getMonth());
   for(var x=0;x<list.length;x++){var e=list[x];if(opdDoc(e.d)&&(!e.w||!e.w.length||e.w.indexOf(nth)>-1))return e;}
   return null;
 }
@@ -4995,9 +4996,39 @@ function opdTplSetWeeks(key,W,v){
   }
   if(out.length)opdTE()[key]=out;else delete opdTE()[key];
 }
-function opdNth(i){return Math.ceil(parseD(i).getDate()/7);}
+// สัปดาห์ที่แม่แบบใช้เลือกวัน (e.w=[3,4]) = แถวปฏิทิน (opdWkNo)
+// ก่อน ม.ค. 2570 นับเป็นครั้งที่ n ของวันนั้นในเดือน (จันทร์ที่ 3) — คงไว้ ไม่ให้ตารางเดือนที่ใช้ไปแล้วเปลี่ยน
+var OPD_WK_FROM='2027-01-01',OPD_WK_OLDTXT='เดือนนี้ยังนับเป็นครั้งที่ 1–5 ของวัน (จันทร์ที่ 1 = จันทร์แรกของเดือน) · ตั้งแต่ ม.ค. 2570 เลขเดียวกันคือสัปดาห์ตามแถวปฏิทิน';
+function opdNth(i){return i<OPD_WK_FROM?Math.ceil(parseD(i).getDate()/7):opdWkNo(i);}
+// คำเรียกของเดือน y,m: "สัปดาห์ที่ " · เดือนที่ยังนับแบบเดิม "จันทร์ที่ "
+function opdWkOld(y,m){return opdIso(y,m,1)<OPD_WK_FROM;}
+function opdWkName(dw,y,m){return opdWkOld(y,m)?DTH[dw]+'ที่ ':'สัปดาห์ที่ ';}
+function opdWkDays(dw,w,y,m){return 'วัน'+DTH[dw]+(opdWkOld(y,m)?'ที่ ':' สัปดาห์ที่ ')+w.join(', ');}
+// ปุ่มเลือกสัปดาห์ 1–5 ของวัน dw พร้อมวันที่จริงในเดือน y,m · fn เช่น 'opdTplWeek(' · today = สัปดาห์ของวันที่เปิดอยู่
+function opdWkChips(dw,y,m,w,fn,today){
+  return [1,2,3,4,5].map(function(n){
+    return '<button type="button" class="chk-chip'+(w.indexOf(n)>-1?' on':'')+'" onclick="'+fn+n+')">'+opdWkName(dw,y,m)+n+' <small>('+opdNthLbl(dw,n,y,m)+(n===today?' · วันนี้':'')+')</small></button>';
+  }).join('');
+}
+// ครั้งเดียว: วันที่ลงชื่อไว้แล้วตามวิธีนับเดิม (ตั้งแต่ ม.ค. 2570) ย้ายให้ตรงสัปดาห์ในปฏิทิน
+// แตะเฉพาะช่องที่ยังเป็นคนตามแม่แบบเดิม · ช่องที่แก้เองหรือสั่งให้ว่างคงไว้ · วันที่ยังไม่ได้ลงชื่อแสดงตามแม่แบบอยู่แล้ว
+function opdMigrateWk(){
+  if(OPD.settings.wkCal||!OPD.doctors.length)return;
+  var keys=['settings'];
+  Object.keys(OPD.days).forEach(function(i){
+    var d=OPD.days[i],old=Math.ceil(parseD(i).getDate()/7),was=JSON.stringify(d);
+    if(opdNth(i)===old||!d.s||!Object.keys(d.s).length)return;
+    opdRooms().forEach(function(rn,ri){OPD_SES.forEach(function(ses){
+      var k=ri+'-'+ses,a=opdTplPick(i,ri,ses,old),b=opdTplPick(i,ri,ses),v=opdGet(i,k);
+      if((a&&a.d)===(b&&b.d)||(v?!a||v.d!==a.d:(d.x||{})[k]))return;
+      opdPut(i,k,b&&!opdLeave(b.d,i)?{d:b.d,t:b.t||''}:null);
+    });});
+    if(JSON.stringify(OPD.days[i])!==was)keys.push('d'+i);
+  });
+  OPD.settings.wkCal=1;opdMark(keys);
+}
 // สัปดาห์ที่เท่าไหร่ของเดือน นับตามแถวปฏิทิน: แถวแรกที่มีวันจันทร์–ศุกร์ แม้แค่วันเดียว = สัปดาห์ที่ 1
-// คืน 0 = เสาร์/อาทิตย์ต้นเดือนที่อยู่ก่อนแถวนั้น · ใช้แสดงผลเท่านั้น — แม่แบบเลือกวันด้วย opdNth (พุธที่ 1, 3 ของเดือน)
+// คืน 0 = เสาร์/อาทิตย์ต้นเดือนที่อยู่ก่อนแถวนั้น
 function opdWkNo(i){
   var d=parseD(i),lead=(new Date(d.getFullYear(),d.getMonth(),1).getDay()+6)%7;
   return Math.floor((d.getDate()+lead-1)/7)+(lead>4?0:1);
@@ -5037,9 +5068,10 @@ function renderOpdApply(){
     var d=A.v&&opdDoc(A.v.d),dw=parseD(A.i).getDay();
     h+='<div class="opd-ap"><b>วัน'+DTH[dw]+'</b> · '+esc(opdSlotName(A.k))+' → '+(d?'<b>'+esc(opdShort(d.name))+'</b>'+(A.v.t?' <span class="os-t">'+esc(A.v.t)+'</span>':''):'<b>ว่าง</b>')
       +'<div class="opd-row"><button type="button" class="chk-chip'+(!A.w.length?' on':'')+'" onclick="opdApplyWeek('+j+',0)">ทุกสัปดาห์</button>'
-      +[1,2,3,4,5].map(function(n){return '<button type="button" class="chk-chip'+(A.w.indexOf(n)>-1?' on':'')+'" onclick="opdApplyWeek('+j+','+n+')">'+DTH[dw]+'ที่ '+n+' <small>('+opdNthLbl(dw,n,parseD(A.i).getFullYear(),parseD(A.i).getMonth())+')</small></button>';}).join('')+'</div></div>';
+      +opdWkChips(dw,parseD(A.i).getFullYear(),parseD(A.i).getMonth(),A.w,'opdApplyWeek('+j+',')+'</div></div>';
   });
-  h+='<div class="opd-mh">วัน'+'ที่ n = ครั้งที่ n ของเดือน เช่น วันจันทร์ที่ 1–7 = ที่ 1 · วันอื่นของเดือนนี้ที่ยังตามแม่แบบเดิมจะเปลี่ยนตาม</div>'
+  var dt=parseD(opdApplyList[0].i);
+  h+='<div class="opd-mh">'+(opdWkOld(dt.getFullYear(),dt.getMonth())?OPD_WK_OLDTXT:'นับสัปดาห์ตามแถวปฏิทิน แถวแรกที่มีวันจันทร์–ศุกร์ = สัปดาห์ที่ 1')+' · วันอื่นของเดือนนี้ที่ยังตามแม่แบบเดิมจะเปลี่ยนตาม</div>'
     +'<div class="mft"><button class="bss" onclick="closeModal(\'opdModal\')" type="button">ยกเลิก</button><button class="bs" onclick="opdApplyRun()" type="button">📌 บันทึกลงแม่แบบ</button></div>';
   document.getElementById('opdModalBox').innerHTML=h;
 }
@@ -5108,10 +5140,11 @@ function opdTplGo(dw,ri,ses){
 }
 
 // ── แท็บแม่แบบ ──
-// วันที่จริงของ "วัน dw ที่ n" ในเดือน y,m (เช่น จันทร์ที่ 2 ของ พ.ย. 2569 = 9) — ไม่มีในเดือนนั้นคืน 0
+// วันที่จริงของวัน dw สัปดาห์ที่ n ในเดือน y,m (เช่น จันทร์ สัปดาห์ที่ 3 ของ ม.ค. 2570 = 11) — ไม่มีในเดือนนั้นคืน 0
 function opdNthDate(dw,n,y,m){
-  var d=(dw-new Date(y,m,1).getDay()+7)%7+1+(n-1)*7;
-  return d<=new Date(y,m+1,0).getDate()?d:0;
+  var d=(dw-new Date(y,m,1).getDay()+7)%7+1; // วัน dw แรกของเดือน
+  d+=(n-opdNth(opdIso(y,m,d)))*7;
+  return d>0&&d<=new Date(y,m+1,0).getDate()?d:0;
 }
 function opdNthLbl(dw,n,y,m){var d=opdNthDate(dw,n,y,m);return d?d+' '+MS[m]:'ไม่มี';}
 function opdWeeksTxt(w,dw){return opdWeeksTxtM(w,dw,opdYr,opdMo);}
@@ -5120,7 +5153,7 @@ function opdTplOver(key){var mo=opdMon(opdYM(opdYr,opdMo));return !!(mo&&mo.t&&m
 function opdOrOver(key){var mo=opdMon(opdYM(opdYr,opdMo));return !!(mo&&mo.c&&mo.c[key]!=null);}
 function opdScopeTxt(){return opdScope()==='month'?'เฉพาะ'+MTH[opdMo]+' '+(opdYr+543):'แม่แบบหลัก';}
 function opdScopeNote(keys,okey){
-  if(opdScope()!=='month')return '<div class="opd-mh">🧩 แก้<b>แม่แบบหลัก</b> = ใช้ทุกเดือน (ยกเว้นช่องที่เดือนนั้นปรับไว้เฉพาะ)</div>';
+  if(opdScope()!=='month')return '<div class="opd-mh">🧩 แก้<b>แม่แบบหลัก</b> = ใช้ทุกเดือน (ยกเว้นช่องที่เดือนนั้นปรับไว้เฉพาะ)'+(opdWkOld(opdYr,opdMo)?'<br>⚠️ '+OPD_WK_OLDTXT:'')+'</div>';
   var ov=okey?opdOrOver(okey):(keys||[]).some(opdTplOver);
   return '<div class="opd-mh">📅 แก้<b>เฉพาะ'+MTH[opdMo]+' '+(opdYr+543)+'</b> — เดือนอื่นยังใช้แม่แบบหลัก'+(ov?' · ช่องนี้ปรับไว้ต่างจากแม่แบบหลัก':'')+'</div>';
 }
@@ -5235,7 +5268,7 @@ function opdLearn(y,m){
   var acc={},tpl={},rooms=opdRooms();
   opdMonthIsos(y,m).forEach(function(i){
     var dt=parseD(i),dw=dt.getDay();if(dw<1||dw>5||opdIsClosed(i))return;
-    var nth=Math.ceil(dt.getDate()/7);
+    var nth=opdNth(i);
     rooms.forEach(function(rn,ri){OPD_SES.forEach(function(ses){
       var key=dw+'|'+ri+'-'+ses,a=acc[key]||(acc[key]={n:0,docs:{},order:[]}),v=opdCurOrGhost(i,ri+'-'+ses),e0=opdTplPick(i,ri,ses);
       if(e0&&opdLeave(e0.d,i))v={d:e0.d,t:e0.t||''};
@@ -5290,14 +5323,14 @@ function renderOpdTplModal(){
     var both=(opdTE()[p[0]+'|'+kk[0]+'-'+opdOther(kk[1])]||[]).some(function(z){return opdTplSame(z,ce);});
     h+=opdCapBox('rm',null,+kk[0],both?null:kk[1],cd.id,opdShort(cd.name)+' · ทุกวัน'+DTH[dw],dw);
   }else if(list.length)h+='<div class="opd-info">📝 ใส่ MAX/หมายเหตุ: กด ✏️ แก้ ที่ชื่อแพทย์ก่อน</div>';
-  h+='<div class="opd-mh" style="margin:0 0 10px;">ช่องนี้ใส่ได้ <b>1 คน</b> · ถ้าแบ่งสัปดาห์ ได้สัปดาห์ละ 1 คน (เช่น '+DTH[dw]+'ที่ 1, 3 = ก · ที่ 2, 4 = ข)</div>';
+  h+='<div class="opd-mh" style="margin:0 0 10px;">ช่องนี้ใส่ได้ <b>1 คน</b> · ถ้าแบ่งสัปดาห์ ได้สัปดาห์ละ 1 คน (เช่น '+opdWkName(dw,opdYr,opdMo)+'1, 3 = ก · ที่ 2, 4 = ข)</div>';
   h+='<div class="div"></div><div class="opd-sec" style="font-size:13px;color:var(--t);">'+(ed?'✏️ แก้รายการที่เลือก':(list.length?'🔄 เปลี่ยนแพทย์ — ตั้งช่วง/สัปดาห์ แล้ว<b>แตะชื่อแพทย์ = ใส่แทนทันที</b>':'＋ ใส่แพทย์ — ตั้งช่วง/สัปดาห์ แล้ว<b>แตะชื่อแพทย์ = ใส่ทันที</b>'))+'</div>';
   h+='<div class="opd-sec">ช่วงเวลา</div><div class="opd-mode">'
     +[['am','☀️ เช้า',OPD.settings.am],['pm','🌤️ บ่าย',OPD.settings.pm],['all','☀️+🌤️ ทั้งวัน','เช้าและบ่าย']].map(function(o){
       return '<button type="button" class="'+(sp===o[0]?'on':'')+'" onclick="opdTplNew.sp=\''+o[0]+'\';renderOpdTplModal()">'+o[1]+'<small>'+esc(o[2])+'</small></button>';}).join('')+'</div>';
-  h+='<div class="opd-sec">วัน'+DTH[dw]+'ไหนของเดือน</div><div class="opd-row">'
+  h+='<div class="opd-sec">'+(opdWkOld(opdYr,opdMo)?'วัน'+DTH[dw]+'ไหนของเดือน':'สัปดาห์ไหนของเดือน (นับตามแถวปฏิทิน)')+'</div><div class="opd-row">'
     +'<button type="button" class="chk-chip'+(!N.w.length?' on':'')+'" onclick="opdTplWeek(0)">ทุกสัปดาห์</button>'
-    +[1,2,3,4,5].map(function(n){return '<button type="button" class="chk-chip'+(N.w.indexOf(n)>-1?' on':'')+'" onclick="opdTplWeek('+n+')">'+DTH[dw]+'ที่ '+n+' <small>('+opdNthLbl(dw,n,opdYr,opdMo)+')</small></button>';}).join('')+'</div>';
+    +opdWkChips(dw,opdYr,opdMo,N.w,'opdTplWeek(')+'</div>';
   h+='<div class="opd-sec">ป้ายคลินิกพิเศษ'+(ed?'':' (ไม่เลือก = ใช้ป้ายประจำตัวแพทย์)')+'</div><div class="opd-row">'+opdTagChips(N.t,'opdTplTag')+'</div>';
   var inSlot=function(id){return list.some(function(e){return e.d===id;});};
   h+='<div class="opd-sec">แพทย์</div><div class="opd-dg">'
