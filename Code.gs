@@ -536,6 +536,9 @@ function opdDiff(old, items) {
   const orWho = list => (list || []).map(e => (e.s === 'am' ? 'เช้า ' : e.s === 'pm' ? 'บ่าย ' : '') + ((e.d || []).map(dn).join('+') || 'งด') + (e.w && e.w.length ? ' [สัปดาห์ ' + e.w.join(',') + ']' : '')).join(' / ') || '–';
   const orIds = v => (v || []).map(dn).join('+') || 'งด';
   const orDayWho = v => Array.isArray(v) || !v ? orIds(v) : ['am', 'pm'].filter(s => v[s]).map(s => (s === 'am' ? 'เช้า ' : 'บ่าย ') + orIds(v[s])).join(' / ');
+  // MAX/หมายเหตุ {n,u,t}
+  const capTxt = q => [q.n != null ? 'MAX ' + q.n + '/' + (q.u === 's' ? 'ช่วง' : 'วัน') : '', q.t || ''].filter(String).join(' ') || '–';
+  const capName = k => k.charAt(0) === 'r' ? (orRows[parseInt(k.slice(1), 10)] || k) + ' ' + ses(k.split('-')[1]) : slotName(k);
   const mapDiff = (A, B, name, who) => {
     const ch = [];
     const keys = Object.keys(A || {}).concat(Object.keys(B || {})).filter((k, i, a) => a.indexOf(k) === i);
@@ -564,7 +567,7 @@ function opdDiff(old, items) {
       (A || []).forEach(d => { if (nids.indexOf(String(d.id)) < 0) ch.push('ลบ ' + d.name); });
     } else if (k === 'settings') {
       item = 'ค่าตั้ง OPD';
-      ch = mapDiff(A, B, x => x, v => cut(Array.isArray(v) ? v.join(', ') : v));
+      ch = mapDiff(A, B, x => x, v => cut(Array.isArray(v) ? v.map(q => q && typeof q === 'object' ? capTxt(q) : (q || '–')).join(', ') : v));
     } else if (k === 'template') {
       item = 'แม่แบบรายสัปดาห์';
       ch = mapDiff(A, B, x => { const p = x.split('|'); return (DAY_TH[+p[0]] || p[0]) + ' ' + slotName(p[1]); }, tplWho);
@@ -585,6 +588,7 @@ function opdDiff(old, items) {
       if (!!x.o !== !!y.o) ch.push(y.o ? 'เปิดตรวจวันเสาร์/อาทิตย์' : 'ยกเลิกเปิดตรวจวันเสาร์/อาทิตย์');
       if (JSON.stringify(x.x || {}) !== JSON.stringify(y.x || {})) ch.push('ปรับช่องจากแม่แบบ');
       ch = ch.concat(mapDiff(x.or, y.or, r => orRows[+r] || ('OR ' + (+r + 1)), orDayWho));
+      ch = ch.concat(mapDiff(x.q, y.q, capName, capTxt));
     }
     if (!ch.length) ch = ['แก้ไข'];
     out.push(['ตาราง OPD', a == null ? 'เพิ่ม' : 'แก้', item, cut(ch.join(' ; '), 500)]);
