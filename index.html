@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ENT OR Schedule · v7.3</title>
+<title>ENT OR Schedule · v7.4</title>
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E3A5F">
@@ -1076,12 +1076,14 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .pf-w,.pf-d{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;padding:0 6px;border-top:2px solid #1E3A5F;background:#E6EDF5;color:#1E3A5F;}
 .pf-w{font-weight:700;white-space:nowrap;}
 .pf-d{border-left:1px solid #9FB0C4;}
-.pf-d b{font-size:19px;line-height:1.25;}
+.pf-d b{font-size:19px;line-height:1.15;}
 .pf-d span{padding:0 7px;border-radius:8px;background:#A6392A;color:#fff;font-size:11px;font-weight:700;line-height:1.5;}
 .pf-d span.half{margin-left:auto;background:#FBEECB;color:#6B4700;}
 /* หัวแถว: ห้อง / ช่วง / Premium Consult OR */
-.pf-r{display:flex;flex-direction:column;justify-content:center;padding:2px 2px 2px 5px;border-left:4px solid var(--rc,#6B2D2D);border-top:1px solid #DCE4ED;color:var(--rc,#6B2D2D);font-size:14px;font-weight:700;line-height:1.25;}
-.pf-r.x{border-left-color:#C3CEDB;color:#43536B;font-size:11px;font-weight:400;}
+.pf-r{display:flex;flex-direction:column;justify-content:center;padding:2px 4px 2px 5px;border-left:4px solid var(--rc,#6B2D2D);border-top:1px solid #DCE4ED;color:var(--rc,#6B2D2D);font-size:14px;font-weight:700;line-height:1.25;}
+.pf-r.x{border-left-color:#C3CEDB;font-size:12px;}
+.pf-r.pr{border-left-color:#B8892E;color:#6B4700;}
+.pf-r.cs{border-left-color:#2E7D4F;color:#22603C;}
 /* ช่องตาราง */
 .pf-c{display:flex;flex-direction:column;gap:2px;min-width:0;padding:2px;border-left:1px solid #9FB0C4;border-top:1px solid #DCE4ED;}
 .pf-c.pm{border-left:1px dotted #C3CEDB;}
@@ -1094,7 +1096,9 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .pf-n{min-width:0;color:#16263C;font-size:16px;font-weight:700;line-height:1.25;white-space:nowrap;}
 .pf-n small{font-size:.75em;font-weight:400;}
 .pf-c.am .pf-n,.pf-c.pm .pf-n{flex-basis:100%;}
-.pf-c.x .pf-n{font-size:14px;}
+.pf-c.x{padding:1px 2px;}
+.pf-c.x .pf-e{padding:0 3px;}
+.pf-c.x .pf-n{flex-basis:auto;font-size:14px;}
 .pf-e.lv{border:1px dashed #A6392A;border-left:4px solid #A6392A;background:#fff;}
 .pf-e.lv .pf-n{color:#A6392A;}
 .pf-e.dup{outline:2px solid #C22A1B;outline-offset:-2px;}
@@ -1103,10 +1107,9 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .pf-t{background:#FDE2E2;color:#A51C1C;white-space:normal;}
 .pf-ad{background:#D6F5E6;color:#046C4E;}
 .pf-lv{background:#A6392A;color:#fff;}
-.pf-m{padding:0;color:#43536B;font-size:11px;}
+.pf-m{padding:0;color:#43536B;font-size:11px;line-height:1.35;}
 .pf-no{min-width:15px;padding:0 3px;background:#6B4700;color:#fff;text-align:center;}
 .pf-k{padding:0;color:#6B4700;}
-.pf-k.cs{color:#22603C;}
 .pf-s{flex-basis:100%;font-size:12px;}
 .pf-s em{color:#A6392A;font-style:normal;font-weight:700;}
 /* ตารางประจำสัปดาห์ / แม่แบบ */
@@ -1133,7 +1136,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
   <div class="sb-logo">
     <div class="ico">🏥</div>
     <h2>ENT OR Schedule</h2>
-    <p>แผนก หู คอ จมูก · v7.3</p>
+    <p>แผนก หู คอ จมูก · v7.4</p>
     <div class="sb-editor" id="sbEditor" onclick="openEditorModal()" title="Email ผู้แก้ไข — กดเพื่อเปลี่ยน"></div>
   </div>
   <div class="nav-sec">
@@ -5650,19 +5653,17 @@ function opdPfRoom(i,ri,ses,E,N,all){
   return opdPfTile([v.d],i,{c:(lv?' lv':'')+(dup?' dup':''),
     x:opdPfTag('pf-t',v.t)+(lv?opdPfTag('pf-lv','ลา'):'')+(dup?opdPfTag('pf-lv','ลงซ้ำ 2 ห้อง'):'')+(all?opdPfTag('pf-ad','ทั้งวัน'):'')+opdPfMax(opdCapEff('rm',i,ri,ses,v.d).q)+opdPfNo(N,[i+'|'+k])});
 }
-// Premium ในเวลา / Consult ของวันที่ i (ว่าง = ไม่มีใคร)
-function opdPfExtra(i,N){
-  return opdCalOrRows().map(function(R){
-    var V=opdOrDay(i,R.r);
-    return (V.split?OPD_SES:[null]).map(function(ses){
-      var ids=(ses?V[ses]:V).d.filter(opdDoc);if(!ids.length)return '';
-      return opdPfTile(ids,i,{k:'<span class="pf-k '+R.cls+'">'+(R.b==='P'?'Premium':'Consult')+(ses?' '+opdSesLbl(ses):'')+'</span>',
-        x:(ids.some(function(x){return opdLeave(x,i);})?opdPfTag('pf-lv','ลา'):'')+opdPfMax(opdCapEff('or',i,R.r,ses).q)+opdPfNo(N,opdCapKeys('or',R.r,ses).map(function(k){return i+'|'+k;}))});
-    }).join('');
-  }).join('');
+// แถว r (Premium ในเวลา / Consult) ของวันที่ i → [เช้า, บ่าย] · ไม่ได้แยกช่วง = เหมือนกันทั้งคู่ · ว่าง = ไม่มีใคร
+function opdPfExtra(i,r,N){
+  var V=opdOrDay(i,r);
+  return OPD_SES.map(function(z){
+    var ses=V.split?z:null,ids=(ses?V[ses]:V).d.filter(opdDoc);
+    return ids.length?opdPfTile(ids,i,{x:(ids.some(function(x){return opdLeave(x,i);})?opdPfTag('pf-lv','ลา'):'')+opdPfMax(opdCapEff('or',i,r,ses).q)
+      +opdPfNo(N,opdCapKeys('or',r,ses).map(function(k){return i+'|'+k;}))}):'';
+  });
 }
 // ปฏิทินเดือน: จันทร์–ศุกร์ (เสาร์/อาทิตย์เฉพาะเดือนที่มีวันเปิดตรวจ) แบ่ง เช้า | บ่าย
-// 1 สัปดาห์ = แถบวันที่ + ห้องละ 1 แถว + แถว Premium/Consult (เฉพาะสัปดาห์ที่มีคน) · เช้า-บ่ายเหมือนกันทุกอย่าง = ช่องเดียว "ทั้งวัน"
+// 1 สัปดาห์ = แถบวันที่ + ห้องละ 1 แถว + แถว Premium + แถว Consult (แต่ละแถวเฉพาะสัปดาห์ที่มีคน) · เช้า-บ่ายเหมือนกันทุกอย่าง = ช่องเดียว
 // P = กล่องหมายเหตุ [ช่องว่างต้นเดือน, ช่องว่างท้ายเดือน, แถบล่าง]
 function opdPfCal(y,m,N,P){
   var isos=opdMonthIsos(y,m),rooms=opdRooms(),lead=(new Date(y,m,1).getDay()+6)%7,W=[],R=['auto','auto'],row=3,h=opdPfAt(1,1,2,1,'pf-hd','');
@@ -5671,9 +5672,14 @@ function opdPfCal(y,m,N,P){
   DW.forEach(function(dw,c){
     h+=opdPfAt(1,2+c*2,1,2,'pf-hd',DTH[dw])+OPD_SES.map(function(ses,z){return opdPfAt(2,2+c*2+z,1,1,'pf-sh '+ses,opdSesLbl(ses));}).join('');
   });
+  // ช่อง เช้า|บ่าย ของแถว r · t = [เช้า, บ่าย] · one = เนื้อหาเมื่อรวมเป็นช่องเดียว
+  var put=function(r,col,cls,t,one){
+    h+=t[0]===t[1]?opdPfAt(r,col,1,2,'pf-c'+cls,one):t.map(function(e,z){return opdPfAt(r,col+z,1,1,'pf-c'+cls+' '+OPD_SES[z],e||'<span class="pf-0">–</span>');}).join('');
+  };
   W.filter(Boolean).forEach(function(D){
-    var days=DW.map(function(dw,c){return D[c]||null;}),open=days.map(function(i){return !!i&&!opdIsClosed(i);}),X=days.map(function(i,c){return open[c]?opdPfExtra(i,N):'';});
-    var any=open.some(Boolean),x=X.some(Boolean),n=any?rooms.length+(x?1:0):1,a=days.findIndex(Boolean),b=nd-1,wk=opdWkNo(days[a]);
+    var days=DW.map(function(dw,c){return D[c]||null;}),open=days.map(function(i){return !!i&&!opdIsClosed(i);}),any=open.some(Boolean);
+    var X=opdCalOrRows().map(function(o){return {o:o,t:days.map(function(i,c){return open[c]?opdPfExtra(i,o.r,N):['',''];})};}).filter(function(x){return x.t.some(function(t){return t[0]||t[1];});});
+    var n=any?rooms.length+X.length:1,a=days.findIndex(Boolean),b=nd-1,wk=opdWkNo(days[a]);
     while(!days[b])b--;
     // ช่องที่ไม่ใช่วันของเดือนนี้ = ที่ว่างสำหรับหมายเหตุ
     if(a>0)h+=opdPfAt(row,2,n+1,a*2,'pf-bl',P[0]);
@@ -5682,7 +5688,7 @@ function opdPfCal(y,m,N,P){
     if(!any){h+=opdPfAt(row+1,1,1,1,'pf-r x','');R.push('minmax(min-content,6fr)');}
     else{
       rooms.forEach(function(rn,ri){h+=opdPfAt(row+1+ri,1,1,1,'pf-r',esc(rn),'--rc:'+OPD_RC[ri%OPD_RC.length]);R.push('minmax(min-content,13fr)');});
-      if(x){h+=opdPfAt(row+n,1,1,1,'pf-r x',opdCalOrRows().map(function(z){return '<span>'+esc(z.name)+'</span>';}).join(''));R.push('minmax(min-content,9fr)');}
+      X.forEach(function(x,j){h+=opdPfAt(row+1+rooms.length+j,1,1,1,'pf-r x '+x.o.cls,esc(x.o.name));R.push('minmax(min-content,7fr)');});
     }
     days.forEach(function(i,c){
       if(!i)return;
@@ -5691,10 +5697,9 @@ function opdPfCal(y,m,N,P){
       if(!open[c]){var hol=opdDayOf(i).c;h+=opdPfAt(row+1,col,n,2,'pf-cl'+(hol?'':' off'),esc(hol||'วันหยุด'));return;}
       rooms.forEach(function(rn,ri){
         var t=OPD_SES.map(function(ses){return opdPfRoom(i,ri,ses,E,N);});
-        h+=t[0]===t[1]?opdPfAt(row+1+ri,col,1,2,'pf-c',t[0]?opdPfRoom(i,ri,'am',E,N,true):'<span class="pf-0">ไม่มีแพทย์</span>')
-          :t.map(function(e,z){return opdPfAt(row+1+ri,col+z,1,1,'pf-c '+OPD_SES[z],e||'<span class="pf-0">–</span>');}).join('');
+        put(row+1+ri,col,'',t,t[0]?opdPfRoom(i,ri,'am',E,N,true):'<span class="pf-0">ไม่มีแพทย์</span>');
       });
-      if(x)h+=opdPfAt(row+n,col,1,2,'pf-c x',X[c]);
+      X.forEach(function(x,j){put(row+1+rooms.length+j,col,' x',x.t[c],x.t[c][0]);});
     });
     row+=n+1;
   });
@@ -5774,8 +5779,10 @@ function opdPfPage(host,title,right,body){
 // กว้าง w px สูงตามสัดส่วน A4 (หักขอบ 6 มม. = 285×198) แล้วใส่ได้ครบไหม · เลย 1180px ชื่อยาวมากให้ย่อเฉพาะชื่อ ไม่ย่อทั้งตาราง
 function opdPfLong(p){return [].filter.call(p.querySelectorAll('.pf-n'),function(e){return e.scrollWidth>e.clientWidth;});}
 function opdPfOk(p,w){
-  p.style.width=w+'px';p.style.height=Math.round(w*198/285)+'px';
-  return [p,p.children[1]].every(function(e){return e.scrollHeight<=e.clientHeight;})&&(w>=1180||!opdPfLong(p).length);
+  var h=Math.round(w*198/285),ok;
+  p.style.width=w+'px';p.style.height=h-1+'px'; // วัดที่เตี้ยกว่าจริง 1px: เบราว์เซอร์ปัดเศษ ล้นไม่ถึง 1px จะไม่เห็น แล้วไปทับเส้นขอบล่าง
+  ok=[p,p.children[1]].every(function(e){return e.scrollHeight<=e.clientHeight;})&&(w>=1180||!opdPfLong(p).length);
+  p.style.height=h+'px';return ok;
 }
 // จัดให้ตัวใหญ่ที่สุดที่ยังลงครบ 1 หน้า (w เล็ก = ตัวอักษรบนกระดาษใหญ่) แล้วขยายหมายเหตุถ้ายังมีที่ · คืน w
 function opdPfFit(p){
