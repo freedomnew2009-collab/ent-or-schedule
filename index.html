@@ -641,6 +641,8 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .og-wd{background:var(--teal);color:var(--s);font-size:13px;font-weight:700;text-align:center;padding:7px 5px 5px;}
 .og-wd.we{opacity:.8;}
 .og-sh{display:grid;grid-template-columns:22px minmax(0,1fr) minmax(0,1fr);gap:3px;margin-top:3px;font-size:10.5px;font-weight:600;opacity:.8;}
+.og-sh.am{grid-template-columns:22px minmax(0,1fr);}
+.oc.am1 .oc-sh>:last-child{visibility:hidden;}
 .og-sh span{display:inline-flex;align-items:center;justify-content:center;gap:4px;}
 .sd{display:inline-block;width:6px;height:6px;border-radius:50%;background:#E8A838;flex-shrink:0;}
 .sd.pm{background:#6E9BD6;}
@@ -4068,6 +4070,13 @@ function opdIso(y,m,d){return y+'-'+pad(m+1)+'-'+pad(d);}
 function opdMonthIsos(y,m){var n=new Date(y,m+1,0).getDate(),a=[];for(var d=1;d<=n;d++)a.push(opdIso(y,m,d));return a;}
 function opdDayOf(i){return OPD.days[i]||{};}
 function opdIsClosed(i){var d=opdDayOf(i),dw=parseD(i).getDay();return !!d.c||((dw===0||dw===6)&&!d.o);}
+// เสาร์/อาทิตย์ (วันที่เปิดตรวจ): ออกเฉพาะเช้า ห้องเดียว · ข้อมูลเดิมที่ลงไว้ช่องอื่นยังแสดงให้แก้ได้ ไม่ซ่อนไม่ลบ
+function opdIsWe(i){return parseD(i).getDay()%6===0;}
+function opdWeRooms(i){ // ห้องที่แสดงของเสาร์/อาทิตย์ = ห้องที่มีแพทย์ · ยังว่าง = ห้องแรก
+  var s=opdDayOf(i).s||{},L=opdRooms().map(function(r,ri){return ri;}).filter(function(ri){return s[ri+'-am']||s[ri+'-pm'];});
+  return L.length?L:[0];
+}
+function opdWePm(i){var s=opdDayOf(i).s||{};return opdRooms().some(function(r,ri){return !!s[ri+'-pm'];});}
 function opdGet(i,k){var d=OPD.days[i];return (d&&d.s&&d.s[k])||null;}
 function opdPut(i,k,v){
   var d=OPD.days[i]||(OPD.days[i]={});d.s=d.s||{};
@@ -4229,11 +4238,13 @@ function opdAgendaHTML(y,m){
     var dh='<div class="ag-dt"><b>'+dt.getDate()+'</b><span>'+WTH[dw]+'</span></div>';
     if(closed){h+='<div class="ag-d closed" onclick="opdOverGo(\''+i+'\')">'+dh+'<div class="ag-cl">'+esc(day.c||'วันหยุด')+'</div></div>';return;}
     var S=day.s||{},rows='';
+    var wr=opdIsWe(i)&&opdWeRooms(i);
     rooms.forEach(function(rn,ri){
+      if(wr&&wr.indexOf(ri)<0)return;
       var a=S[ri+'-am'],b=S[ri+'-pm'],ga=opdGhost(i,ri,'am',S),gb=opdGhost(i,ri,'pm',S),cell;
       if(!a&&!b&&!ga&&!gb)cell='<span class="ag-c all void">ไม่มีแพทย์</span>';
       else if(a&&b&&a.d===b.d&&!!opdLeave(a.d,i)===!!opdLeave(b.d,i)&&(a.t||'')===(b.t||''))cell=opdAgChip(i,ri,'am',S,true);
-      else cell=opdAgChip(i,ri,'am',S)+opdAgChip(i,ri,'pm',S);
+      else cell=opdAgChip(i,ri,'am',S)+(wr&&!b?'':opdAgChip(i,ri,'pm',S));
       rows+='<div class="ag-r"><span class="ag-rn" style="--rc:'+OPD_RC[ri%OPD_RC.length]+'" title="'+esc(rn)+'">'+(ri+1)+'</span>'+cell+'</div>';
     });
     xr.forEach(function(R){
@@ -4251,10 +4262,10 @@ function opdAgendaHTML(y,m){
 function opdCalHTML(y,m){
   var isos=opdMonthIsos(y,m),first=new Date(y,m,1),lead=(first.getDay()+6)%7;
   var sh='<div class="og-sh"><span></span><span><i class="sd"></i>เช้า</span><span><i class="sd pm"></i>บ่าย</span></div>';
-  // เสาร์/อาทิตย์ที่มีวันเปิดตรวจในเดือนนี้ → คอลัมน์กว้างเท่าวันธรรมดา อ่านชื่อได้
-  var op=[6,0].map(function(dw){return isos.some(function(i){return parseD(i).getDay()===dw&&!opdIsClosed(i);});});
-  var h='<div class="og" style="grid-template-columns:repeat(5,minmax(0,1fr))'+op.map(function(o){return ' minmax(0,'+(o?'1fr':'.3fr')+')';}).join('')+'">'+['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์','อาทิตย์'].map(function(n,x){
-    return '<div class="og-wd'+(x>4?' we':'')+'">'+n+(x<5||op[x-5]?sh:'')+'</div>';}).join('');
+  // เสาร์/อาทิตย์ที่มีวันเปิดตรวจในเดือนนี้ → คอลัมน์กว้างพออ่านชื่อ (เฉพาะเช้า จึงแคบกว่าวันธรรมดา)
+  var op=[6,0].map(function(dw){var L=isos.filter(function(i){return parseD(i).getDay()===dw&&!opdIsClosed(i);});return L.length?(L.some(opdWePm)?2:1):0;}); // 1 = เฉพาะเช้า ช่องแคบได้
+  var h='<div class="og" style="grid-template-columns:repeat(5,minmax(0,1fr))'+op.map(function(o){return ' minmax(0,'+(o?(o>1?'1fr':'.6fr'):'.3fr')+')';}).join('')+'">'+['จันทร์','อังคาร','พุธ','พฤหัสบดี','ศุกร์','เสาร์','อาทิตย์'].map(function(n,x){
+    return '<div class="og-wd'+(x>4?' we':'')+'">'+n+(x<5||op[x-5]>1?sh:op[x-5]?'<div class="og-sh am"><span></span><span><i class="sd"></i>เช้า</span></div>':'')+'</div>';}).join('');
   for(var p=0;p<lead;p++)h+='<div class="oc pad"></div>';
   isos.forEach(function(i){h+=opdCellHTML(i);});
   var tail=(7-(lead+isos.length)%7)%7;
@@ -4281,13 +4292,13 @@ function opdLeaveNames(i){
   return OPD.doctors.filter(function(d){return opdLeave(d.id,i);}).map(function(d){return opdShort(d.name);}).filter(function(n,j,a){return a.indexOf(n)===j;});
 }
 function opdCellHTML(i){
-  var dt=parseD(i),dw=dt.getDay(),day=opdDayOf(i),we=dw===0||dw===6,closed=opdIsClosed(i),s=day.s||{},rooms=opdRooms(),today=i===iso(new Date());
+  var dt=parseD(i),dw=dt.getDay(),day=opdDayOf(i),we=dw===0||dw===6,closed=opdIsClosed(i),s=day.s||{},rooms=opdRooms(),am1=we&&!opdWePm(i),wr=we&&opdWeRooms(i),today=i===iso(new Date());
   var half='';
-  if(!closed){
+  if(!closed&&!we){
     var am=0,pm=0;rooms.forEach(function(r,ri){if(s[ri+'-am'])am++;if(s[ri+'-pm'])pm++;});
     if(am&&!pm)half='เฉพาะเช้า';else if(pm&&!am)half='เฉพาะบ่าย';
   }
-  var h='<div class="oc'+(we?' we':'')+(closed?' closed':'')+(today?' today':'')+'" id="oc-'+i+'">'
+  var h='<div class="oc'+(we?' we':'')+(am1&&!closed?' am1':'')+(closed?' closed':'')+(today?' today':'')+'" id="oc-'+i+'">'
     +'<div class="oc-h" onclick="opdDayMenu(\''+i+'\')" title="ตั้งวันหยุด / เติมจากแม่แบบ / ล้างทั้งวัน"><span class="oc-n">'+dt.getDate()+'</span><span class="oc-wd">'+DTH[dw]+'</span>'
     +(today?'<span class="oc-td">วันนี้</span>':'')+(half?'<span class="oc-half">'+half+'</span>':'')+'<span class="oc-more">⋯</span></div>';
   if(closed)return h+'<div class="oc-closed'+(day.c?' hol':'')+'" onclick="opdDayMenu(\''+i+'\')">'+esc(day.c||'วันหยุด')+'</div></div>';
@@ -4298,11 +4309,13 @@ function opdCellHTML(i){
   Object.keys(s).forEach(function(k){var p=k.split('-');if(+p[0]<rooms.length){var c=p[1]+s[k].d;seen[c]=(seen[c]||0)+1;}});
   h+='<div class="oc-sh"><span></span><span><i class="sd"></i>เช้า</span><span><i class="sd pm"></i>บ่าย</span></div><div class="oc-rooms">';
   rooms.forEach(function(rn,ri){
+    if(we&&wr.indexOf(ri)<0)return;
     var a=s[ri+'-am'],b=s[ri+'-pm'],row;
-    if(!a&&!b&&!opdGhost(i,ri,'am',s)&&!opdGhost(i,ri,'pm',s))row=opdSlotHTML(i,ri,'am',s,seen,'void');
+    if(we&&!b)row=opdSlotHTML(i,ri,'am',s,seen,'one');
+    else if(!a&&!b&&!opdGhost(i,ri,'am',s)&&!opdGhost(i,ri,'pm',s))row=opdSlotHTML(i,ri,'am',s,seen,'void');
     else if(a&&b&&a.d===b.d&&!!opdLeave(a.d,i)===!!opdLeave(b.d,i)&&(a.t||'')===(b.t||''))row=opdSlotHTML(i,ri,'am',s,seen,'all');
     else row=OPD_SES.map(function(ses){return opdSlotHTML(i,ri,ses,s,seen);}).join('');
-    h+='<div class="or'+(!a&&!b&&!opdGhost(i,ri,'am',s)&&!opdGhost(i,ri,'pm',s)?' none':'')+'" style="--rc:'+OPD_RC[ri%OPD_RC.length]+'"><span class="or-n" title="'+esc(rn)+'">'+(ri+1)+'</span>'+row+'</div>';
+    h+='<div class="or'+(!we&&!a&&!b&&!opdGhost(i,ri,'am',s)&&!opdGhost(i,ri,'pm',s)?' none':'')+'" style="--rc:'+OPD_RC[ri%OPD_RC.length]+'"><span class="or-n" title="'+esc(rn)+'">'+(ri+1)+'</span>'+row+'</div>';
   });
   return h+opdCellOrHTML(i)+'</div></div>';
 }
@@ -4319,6 +4332,7 @@ function opdCellOrHTML(i){
   var h='';
   opdCalOrRows().forEach(function(R){
     var V=opdOrDay(i,R.r),f=opdFocus;
+    if(opdIsWe(i)&&!V.d.length&&!V.own)return; // เสาร์/อาทิตย์ออกห้องเดียว
     // เช้ากับบ่ายเหมือนกัน = ช่องเดียวเต็มแถว · ต่างกัน = แยก เช้า | บ่าย
     var btn=function(v,ses){
       var ids=v.d.filter(function(x){return opdDoc(x);}),d0=ids.length&&opdDoc(ids[0]),hit=f&&ids.indexOf(f)>-1;
@@ -4332,7 +4346,7 @@ function opdCellOrHTML(i){
   });
   return h;
 }
-// mode: 'all' = ช่องเดียวทั้งวัน (แพทย์เดียวกันเช้า+บ่าย) · 'void' = ห้องไม่มีแพทย์ทั้งวัน
+// mode: 'one' = เสาร์/อาทิตย์ เฉพาะเช้า · 'all' = ช่องเดียวทั้งวัน (แพทย์เดียวกันเช้า+บ่าย) · 'void' = ห้องไม่มีแพทย์ทั้งวัน
 function opdSlotHTML(i,ri,ses,s,seen,mode){
   var k=ri+'-'+ses,v=s[k],d=v&&opdDoc(v.d),dw=parseD(i).getDay(),W=opdWeekSel;
   var cls='os '+ses+(mode?' span':''),attr='',extra='',name;
@@ -4364,7 +4378,7 @@ function opdSlotHTML(i,ri,ses,s,seen,mode){
     cls+=' tgt';
     if(opdMoveSrc.i===i&&(opdMoveSrc.k===k||(opdMoveSrc.whole&&opdMoveSrc.k.split('-')[0]===String(ri))))cls+=' src';
   }
-  return '<button type="button" class="'+cls+'"'+attr+' data-i="'+i+'" data-k="'+k+'"'+(mode?' data-all="1"':'')+' onclick="opdSlotTap(this)">'
+  return '<button type="button" class="'+cls+'"'+attr+' data-i="'+i+'" data-k="'+k+'"'+(mode&&mode!=='one'?' data-all="1"':'')+' onclick="opdSlotTap(this)">'
     +'<span class="os-n">'+name+'</span>'+extra+'</button>';
 }
 function renderOpdSum(isos){
@@ -4538,6 +4552,8 @@ function opdSlotTap(btn){
 // ย้ายแพทย์จากช่อง src ไป dst — ถ้าปลายทางมีคนอยู่ให้สลับกัน · whole = ย้ายทั้งเช้าและบ่ายของห้องนั้น
 function opdMoveSlot(src,dst,sync){
   if(sync===undefined)sync=opdDragAll;
+  var weD=opdIsWe(dst.i);
+  if(weD&&src.i!==dst.i)dst={i:dst.i,k:opdWeRooms(dst.i)[0]+'-am'}; // ปลายทางเสาร์/อาทิตย์ = ช่องเช้าช่องเดียวที่มี
   var sr=src.k.split('-')[0],dr=dst.k.split('-')[0];
   var pairs=src.whole?OPD_SES.map(function(s){return [sr+'-'+s,dr+'-'+s];}):[[src.k,dst.k]];
   if(src.i===dst.i&&pairs.every(function(p){return p[0]===p[1];})){renderOpd();return;}
@@ -4548,7 +4564,7 @@ function opdMoveSlot(src,dst,sync){
   pairs.forEach(function(p){
     var a=opdCurOrGhost(src.i,p[0]),b=opdCurOrGhost(dst.i,p[1]);
     if(b&&(!a||a.d!==b.d))swapped=true;
-    items.push({i:src.i,k:p[0],v:b},{i:dst.i,k:p[1],v:a});
+    items.push({i:src.i,k:p[0],v:b});if(!(weD&&src.i!==dst.i&&/pm$/.test(p[1])&&!b))items.push({i:dst.i,k:p[1],v:a}); // ย้ายทั้งวันไปเสาร์/อาทิตย์ = เหลือเฉพาะเช้า
   });
   // ย้ายทุกสัปดาห์: ถ้าแม่แบบต้นทางกำหนดเฉพาะบางสัปดาห์ (เช่น จันทร์ที่ 1,3,4) ปลายทางได้สัปดาห์เดียวกัน
   if(sync===true){
@@ -4559,7 +4575,7 @@ function opdMoveSlot(src,dst,sync){
   pairs.forEach(function(p){[[src.i,p[0],dst.i,p[1]],[dst.i,p[1],src.i,p[0]]].forEach(function(z){var e=(opdDayOf(z[0]).q||{})[z[1]];if(e)qs.push({i:z[2],k:z[3],e:e});});});
   var n=opdSetSlots(items,'ย้าย '+nm,sync);
   opdDayQRestore(qs);
-  toast((swapped?'🔁 สลับ ':'✅ ย้าย ')+nm+' → '+opdFmt(dst.i)+' · '+(src.whole?opdRooms()[+dr]+' ทั้งวัน':opdSlotName(dst.k))+opdSyncMsg(n),'ok');
+  toast((swapped?'🔁 สลับ ':'✅ ย้าย ')+nm+' → '+opdFmt(dst.i)+' · '+(src.whole&&!weD?opdRooms()[+dr]+' ทั้งวัน':opdSlotName(dst.k))+opdSyncMsg(n),'ok');
 }
 // ใส่ MAX/หมายเหตุเฉพาะวันกลับให้แพทย์คนเดิม หลังย้ายช่อง/ช่วงเวลา
 function opdDayQRestore(qs){
@@ -4715,8 +4731,8 @@ function renderOpdSlotModal(){
       +(!P.sync?'เปลี่ยนแค่วันนี้ แม่แบบไม่เปลี่ยน':P.sync===true?'วัน'+DTH[dw]+'ทุกสัปดาห์ของเดือนนี้เปลี่ยน (ปรับแม่แบบเฉพาะเดือนนี้) · เดือนอื่นยังตามแม่แบบหลัก':'เปลี่ยนเฉพาะ'+opdWkDays(dw,W)+' ของเดือนนี้ · สัปดาห์อื่นคงเดิม')
       +' · <a href="#" onclick="opdSlotTpl();return false;" style="color:var(--teal);">🧩 ดูแม่แบบช่องนี้</a></div>';
   }
-  var sp=P.all?'all':ses;
-  h+='<div class="opd-sec">ช่วงเวลา</div><div class="opd-mode">'
+  var sp=P.all?'all':ses,am1=!wd&&sp==='am'; // เสาร์/อาทิตย์เฉพาะเช้า ไม่ต้องเลือกช่วง
+  if(!am1)h+='<div class="opd-sec">ช่วงเวลา</div><div class="opd-mode">'
     +'<button type="button" class="'+(sp==='am'?'on':'')+'" onclick="opdSetSpan(\'am\')">☀️ เช้าอย่างเดียว<small>'+esc(OPD.settings.am)+'</small></button>'
     +'<button type="button" class="'+(sp==='pm'?'on':'')+'" onclick="opdSetSpan(\'pm\')">🌤️ บ่ายอย่างเดียว<small>'+esc(OPD.settings.pm)+'</small></button>'
     +'<button type="button" class="'+(sp==='all'?'on':'')+'" onclick="opdSetSpan(\'all\')">☀️+🌤️ ทั้งวัน<small>เช้าและบ่าย</small></button></div>';
@@ -4733,7 +4749,7 @@ function renderOpdSlotModal(){
     h+='<div class="opd-sec">ย้าย / สลับ (ถ้าช่องปลายทางมีแพทย์อยู่ จะสลับกัน)</div><div class="opd-mv">'
       +'<button class="bss full" onclick="opdStartMove(false)" type="button">↔️ ย้ายไปช่องอื่น — แตะช่องปลายทางในปฏิทิน</button>'
       +(P.all?'<button class="bss full" onclick="opdStartMove(true)" type="button">↔️ ย้ายทั้งวัน (เช้า+บ่าย) ไปวันอื่น</button>'
-             :'<button class="bss" onclick="opdQuickMove(\'ses\')" type="button">⇅ ไปช่วง'+(ses==='am'?'บ่าย':'เช้า')+'</button>');
+             :am1?'':'<button class="bss" onclick="opdQuickMove(\'ses\')" type="button">⇅ ไปช่วง'+(ses==='am'?'บ่าย':'เช้า')+'</button>');
     rooms.forEach(function(rn,rj){if(rj!==ri)h+='<button class="bss" onclick="opdQuickMove('+rj+')" type="button">⇄ ไป'+esc(rn)+'</button>';});
     h+='<div class="full" style="display:flex;gap:6px;align-items:center;"><input type="date" class="fi" id="opdMvDate" value="'+i+'" style="flex:1;min-height:44px;">'
       +'<button class="bss" onclick="opdMoveToDate()" type="button" style="min-height:44px;">📅 ย้ายไปวันที่นี้</button></div></div>';
@@ -5704,13 +5720,16 @@ function opdPfExtra(i,r,N){
 function opdPfCal(y,m,N,P){
   var isos=opdMonthIsos(y,m),rooms=opdRooms(),lead=(new Date(y,m,1).getDay()+6)%7,W=[],R=['auto','auto'],row=3,h=opdPfAt(1,1,2,1,'pf-hd','');
   var DW=[1,2,3,4,5,6,0].filter(function(dw){return dw%6||isos.some(function(i){return parseD(i).getDay()===dw&&!opdIsClosed(i);});}),nd=DW.length;
+  // เสาร์/อาทิตย์เฉพาะเช้า = 1 คอลัมน์ (วันอื่น เช้า|บ่าย = 2) → วันธรรมดากว้างขึ้น · cs = คอลัมน์แรกของวัน (ตัวสุดท้าย = ท้ายตาราง)
+  var sp=DW.map(function(dw){return dw%6||isos.some(function(i){return parseD(i).getDay()===dw&&!opdIsClosed(i)&&(opdWePm(i)||opdCalOrRows().some(function(o){return opdOrDay(i,o.r).split;}));})?2:1;}),cs=[2];
+  sp.forEach(function(n,c){cs.push(cs[c]+n);});
   isos.forEach(function(i){var d=parseD(i),c=DW.indexOf(d.getDay()),w=Math.floor((d.getDate()+lead-1)/7);if(c>-1)(W[w]||(W[w]=[]))[c]=i;});
   DW.forEach(function(dw,c){
-    h+=opdPfAt(1,2+c*2,1,2,'pf-hd',DTH[dw])+OPD_SES.map(function(ses,z){return opdPfAt(2,2+c*2+z,1,1,'pf-sh '+ses,opdSesLbl(ses));}).join('');
+    h+=opdPfAt(1,cs[c],1,sp[c],'pf-hd',DTH[dw])+OPD_SES.slice(0,sp[c]).map(function(ses,z){return opdPfAt(2,cs[c]+z,1,1,'pf-sh '+ses,opdSesLbl(ses));}).join('');
   });
   // ช่อง เช้า|บ่าย ของแถว r · t = [เช้า, บ่าย] · one = เนื้อหาเมื่อรวมเป็นช่องเดียว
-  var put=function(r,col,cls,t,one){
-    h+=t[0]===t[1]?opdPfAt(r,col,1,2,'pf-c'+cls,one):t.map(function(e,z){return opdPfAt(r,col+z,1,1,'pf-c'+cls+' '+OPD_SES[z],e||'<span class="pf-0">–</span>');}).join('');
+  var put=function(r,col,cls,t,one,n){
+    h+=n===1?opdPfAt(r,col,1,1,'pf-c'+cls,t[0]||one):t[0]===t[1]?opdPfAt(r,col,1,2,'pf-c'+cls,one):t.map(function(e,z){return opdPfAt(r,col+z,1,1,'pf-c'+cls+' '+OPD_SES[z],e||'<span class="pf-0">–</span>');}).join('');
   };
   W.filter(Boolean).forEach(function(D){
     var days=DW.map(function(dw,c){return D[c]||null;}),open=days.map(function(i){return !!i&&!opdIsClosed(i);}),any=open.some(Boolean);
@@ -5719,8 +5738,8 @@ function opdPfCal(y,m,N,P){
     while(!days[b])b--;
     var d1=parseD(days[a]).getDate(),d2=parseD(days[b]).getDate();
     // ช่องที่ไม่ใช่วันของเดือนนี้ = ที่ว่างสำหรับหมายเหตุ
-    if(a>0)h+=opdPfAt(row,2,n+1,a*2,'pf-bl',P[0]);
-    if(b<nd-1)h+=opdPfAt(row,4+b*2,n+1,(nd-1-b)*2,'pf-bl',P[1]);
+    if(a>0)h+=opdPfAt(row,2,n+1,cs[a]-2,'pf-bl',P[0]);
+    if(b<nd-1)h+=opdPfAt(row,cs[b+1],n+1,cs[nd]-cs[b+1],'pf-bl',P[1]);
     h+=opdPfAt(row,1,1,1,'pf-w',(d1<d2?d1+'–'+d2:d1)+' '+MS[m]);R.push('auto');
     if(!any){h+=opdPfAt(row+1,1,1,1,'pf-r x','');R.push('minmax(min-content,6fr)');}
     else{
@@ -5729,18 +5748,18 @@ function opdPfCal(y,m,N,P){
     }
     days.forEach(function(i,c){
       if(!i)return;
-      var col=2+c*2,E=open[c]?opdEffS(i):{},ks=Object.keys(E).join(),am=/am/.test(ks),pm=/pm/.test(ks),lvn=open[c]?opdLeaveNames(i):[];
-      h+=opdPfAt(row,col,1,2,'pf-d','<b>'+parseD(i).getDate()+'</b>'+(lvn.length?'<span>ลา · '+esc(lvn.join(', '))+'</span>':'')+(am!==pm?'<span class="half">เฉพาะ'+(am?'เช้า':'บ่าย')+'</span>':''));
-      if(!open[c]){var hol=opdDayOf(i).c;h+=opdPfAt(row+1,col,n,2,'pf-cl'+(hol?'':' off'),esc(hol||'วันหยุด'));return;}
+      var col=cs[c],we=opdIsWe(i),wr=we&&opdWeRooms(i),E=open[c]?opdEffS(i):{},ks=Object.keys(E).join(),am=/am/.test(ks),pm=/pm/.test(ks),lvn=open[c]?opdLeaveNames(i):[];
+      h+=opdPfAt(row,col,1,sp[c],'pf-d','<b>'+parseD(i).getDate()+'</b>'+(lvn.length?'<span>ลา · '+esc(lvn.join(', '))+'</span>':'')+(am!==pm&&!we?'<span class="half">เฉพาะ'+(am?'เช้า':'บ่าย')+'</span>':''));
+      if(!open[c]){var hol=opdDayOf(i).c;h+=opdPfAt(row+1,col,n,sp[c],'pf-cl'+(hol?'':' off'),esc(hol||'วันหยุด'));return;}
       rooms.forEach(function(rn,ri){
         var t=OPD_SES.map(function(ses){return opdPfRoom(i,ri,ses,E,N);});
-        put(row+1+ri,col,'',t,t[0]?opdPfRoom(i,ri,'am',E,N,true):'<span class="pf-0">ไม่มีแพทย์</span>');
+        put(row+1+ri,col,'',t,we&&wr.indexOf(ri)<0?'':t[0]?opdPfRoom(i,ri,'am',E,N,true):'<span class="pf-0">ไม่มีแพทย์</span>',sp[c]);
       });
-      X.forEach(function(x,j){put(row+1+rooms.length+j,col,' x',x.t[c],x.t[c][0]);});
+      X.forEach(function(x,j){put(row+1+rooms.length+j,col,' x',x.t[c],x.t[c][0],sp[c]);});
     });
     row+=n+1;
   });
-  return '<div class="pf-g" style="grid-template-columns:fit-content(150px) repeat('+nd*2+',minmax(0,1fr));grid-template-rows:'+R.join(' ')+'">'+h+'</div>'+P[2];
+  return '<div class="pf-g" style="grid-template-columns:fit-content(150px) repeat('+(cs[nd]-2)+',minmax(0,1fr));grid-template-rows:'+R.join(' ')+'">'+h+'</div>'+P[2];
 }
 // ตารางจันทร์–ศุกร์ (หน้าสรุปประจำสัปดาห์ และแม่แบบ): ห้องละ 2 แถว เช้า/บ่าย ต่อด้วยแถว Premium/Consult/OR
 // hd(dw) = ข้อความใต้ชื่อวัน · rm(dw,ri,ses) และ or(dw,r) = รายการแพทย์ในช่อง
