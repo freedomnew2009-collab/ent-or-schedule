@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ENT OR Schedule · v7.8</title>
+<title>ENT OR Schedule · v7.9</title>
 <!-- PWA -->
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#1E3A5F">
@@ -780,6 +780,8 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
 .wk-ss span{display:inline-flex;align-items:center;gap:5px;}
 .wk-ss small{font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:500;color:var(--t2);}
 .wk-c{padding:6px;display:flex;flex-direction:column;gap:4px;cursor:pointer;transition:background .12s;}
+.wk-c.all{grid-row:span 2;}
+.wk-c.all>.wk-e{flex:1;display:flex;flex-direction:column;justify-content:center;}
 .wk-c:hover{background:var(--s2);}
 .wk-c.sel{background:var(--gd);box-shadow:inset 0 0 0 2px var(--gold);}
 .wk-c.nil{background:color-mix(in srgb, var(--s2) 55%, var(--s));}
@@ -1145,7 +1147,7 @@ body{font-family:'Noto Sans Thai',sans-serif;background:var(--bg);color:var(--t)
   <div class="sb-logo">
     <div class="ico">🏥</div>
     <h2>ENT OR Schedule</h2>
-    <p>แผนก หู คอ จมูก · v7.8</p>
+    <p>แผนก หู คอ จมูก · v7.9</p>
     <div class="sb-editor" id="sbEditor" onclick="openEditorModal()" title="Email ผู้แก้ไข — กดเพื่อเปลี่ยน"></div>
   </div>
   <div class="nav-sec">
@@ -4490,6 +4492,10 @@ function opdWeekCell(days,ri,ses){
 }
 // วันในตารางสัปดาห์: จันทร์–ศุกร์ + เสาร์/อาทิตย์เฉพาะเดือนที่มีวันเปิดตรวจ
 function opdWeekWE(y,m){return [6,0].filter(function(dw){return opdMonthIsos(y,m).some(function(i){return parseD(i).getDay()===dw&&!opdIsClosed(i);});});}
+// เทียบ 2 ช่วงของห้องเดียวกันในวันเดียวกัน · one = เหมือนกันทุกรายการ → รวมเป็นช่องเดียว · all(h) = รายการนี้มีทั้งเช้าและบ่าย → ป้าย "ทั้งวัน"
+function opdWeekAll(a,b){
+  return {one:a.length>0&&JSON.stringify(a.slice().sort())===JSON.stringify(b.slice().sort()),all:function(h){return a.indexOf(h)>-1&&b.indexOf(h)>-1;}};
+}
 function opdWeekHTML(y,m,interactive){
   var isos=opdMonthIsos(y,m),rooms=opdRooms(),S=OPD.settings,W=interactive&&opdWeekSel;
   var WE=opdWeekWE(y,m),DW=[1,2,3,4,5].concat(WE);
@@ -4498,23 +4504,31 @@ function opdWeekHTML(y,m,interactive){
     var hol=isos.filter(function(i){return parseD(i).getDay()===dw&&opdDayOf(i).c;}).map(function(i){return parseD(i).getDate();});
     h+='<div class="wk-hd">'+DTH[dw]+(hol.length?'<small>หยุด '+hol.join(', ')+'</small>':'')+'</div>';
   });
+  // แพทย์ 1 คนในช่อง · tag = ป้าย "ทั้งวัน"
+  var ent=function(g,dw,n,tag){
+    var id=g.id,d=opdDoc(id),f=interactive&&opdFocus;
+    return '<div class="wk-e'+(f?(f===id?' hl':' dim'):'')+'" style="--dc:'+d.color+'"><div class="wk-e1"><b'+(interactive?' onclick="event.stopPropagation();opdSetFocus(\''+id+'\')"':'')+'>'+esc(opdShort(d.name))+'</b>'+tag
+      +(g.t?'<em>'+esc(g.t)+'</em>':'')+(Object.keys(g.q).length<2?opdCapTagQ(g.q[Object.keys(g.q)[0]].q):'')+'</div>'
+      +'<div class="wk-e2">'+(dw%6&&g.all.length===n?'ทุกสัปดาห์':'วันที่ '+g.all.join(', '))+'</div>'
+      +(Object.keys(g.q).length>1?'<div class="wk-e2">'+Object.keys(g.q).filter(function(c){return c;}).map(function(c){return opdCapTagQ(g.q[c].q)+' วันที่ '+g.q[c].ds.join(', ');}).join('<br>')+'</div>':'')
+      +(g.lv.length?'<span class="wk-e3">ลา '+g.lv.join(', ')+' '+MS[m]+'</span>':'')+'</div>';
+  };
   rooms.forEach(function(rn,ri){
     h+='<div class="wk-rm" style="--rc:'+OPD_RC[ri%OPD_RC.length]+'">'+esc(rn)+'</div>';
+    var X=DW.map(function(dw){
+      var days=isos.filter(function(i){return parseD(i).getDay()===dw&&!opdIsClosed(i);}),x={};
+      OPD_SES.forEach(function(ses){x[ses]=opdWeekCell(days,ri,ses).map(function(g){return function(tag){return ent(g,dw,days.length,tag||'');};});});
+      var T=function(ses){return x[ses].map(function(fn){return fn();});};
+      x.A=opdWeekAll(T('am'),T('pm'));return x;
+    });
     OPD_SES.forEach(function(ses){
       h+='<div class="wk-ss"><span><i class="sd'+(ses==='pm'?' pm':'')+'"></i>'+(ses==='am'?'เช้า':'บ่าย')+'</span><small>'+esc(opdSesTime(ses))+'</small></div>';
-      DW.forEach(function(dw){
-        var days=isos.filter(function(i){return parseD(i).getDay()===dw&&!opdIsClosed(i);}),L=opdWeekCell(days,ri,ses);
-        var sel=W&&W.dw===dw&&W.ri===ri&&W.ses===ses;
-        h+='<div class="wk-c'+(L.length?'':' nil')+(sel?' sel':'')+'"'+(interactive?' onclick="opdWeekPick('+dw+','+ri+',\''+ses+'\')"':'')+'>';
+      DW.forEach(function(dw,c){
+        var x=X[c],one=x.A.one,L=x[ses];if(one&&ses==='pm')return; // ออกทั้งวัน = ช่องเดียว ไม่แบ่งเช้า/บ่าย
+        var sel=W&&W.dw===dw&&W.ri===ri&&(one||W.ses===ses);
+        h+='<div class="wk-c'+(one?' all':'')+(L.length?'':' nil')+(sel?' sel':'')+'"'+(interactive?' onclick="opdWeekPick('+dw+','+ri+',\''+(one&&sel?W.ses:ses)+'\')"':'')+'>';
         if(!L.length&&dw%6)h+='<span class="wk-nil">ไม่มีแพทย์</span>';
-        L.forEach(function(g){
-          var id=g.id,d=opdDoc(id),f=interactive&&opdFocus;
-          h+='<div class="wk-e'+(f?(f===id?' hl':' dim'):'')+'" style="--dc:'+d.color+'"><div class="wk-e1"><b'+(interactive?' onclick="event.stopPropagation();opdSetFocus(\''+id+'\')"':'')+'>'+esc(opdShort(d.name))+'</b>'
-            +(g.t?'<em>'+esc(g.t)+'</em>':'')+(Object.keys(g.q).length<2?opdCapTagQ(g.q[Object.keys(g.q)[0]].q):'')+'</div>'
-            +'<div class="wk-e2">'+(dw%6&&g.all.length===days.length?'ทุกสัปดาห์':'วันที่ '+g.all.join(', '))+'</div>'
-            +(Object.keys(g.q).length>1?'<div class="wk-e2">'+Object.keys(g.q).filter(function(c){return c;}).map(function(c){return opdCapTagQ(g.q[c].q)+' วันที่ '+g.q[c].ds.join(', ');}).join('<br>')+'</div>':'')
-            +(g.lv.length?'<span class="wk-e3">ลา '+g.lv.join(', ')+' '+MS[m]+'</span>':'')+'</div>';
-        });
+        L.forEach(function(fn){h+=fn(x.A.all(fn())?'<span class="os-ad">ทั้งวัน</span>':'');});
         h+='</div>';
       });
     });
@@ -5784,19 +5798,20 @@ function opdPfCal(y,m,N,P){
   return '<div class="pf-g" style="grid-template-columns:fit-content(150px) repeat('+(cs[nd]-2)+',minmax(0,1fr));grid-template-rows:'+R.join(' ')+'">'+h+'</div>'+P[2];
 }
 // ตารางจันทร์–ศุกร์ (หน้าสรุปประจำสัปดาห์ และแม่แบบ): ห้องละ 2 แถว เช้า/บ่าย ต่อด้วยแถว Premium/Consult/OR
-// hd(dw) = ข้อความใต้ชื่อวัน · rm(dw,ri,ses) และ or(dw,r) = รายการแพทย์ในช่อง
+// hd(dw) = ข้อความใต้ชื่อวัน · rm(dw,ri,ses) = [fn(ป้าย)→รายการแพทย์] และ or(dw,r) = รายการแพทย์ในช่อง
 function opdPfWeek(hd,rm,or,WE){
   var DW=[1,2,3,4,5].concat(WE),R=['auto'],row=2,h=opdPfAt(1,1,1,2,'pf-hd','');
   DW.forEach(function(dw,c){h+=opdPfAt(1,3+c,1,1,'pf-hd',DTH[dw]+'<small>'+hd(dw)+'</small>');});
-  var line=function(top,fr,fn){
-    DW.forEach(function(dw,c){h+=opdPfAt(row,3+c,1,1,'pf-c'+top,fn(dw)||(dw%6?'<span class="pf-0">–</span>':''));});
+  var line=function(top,fr,fn,span){
+    DW.forEach(function(dw,c){var n=span?span(c):1;if(n)h+=opdPfAt(row,3+c,n,1,'pf-c'+top,fn(dw,c)||(dw%6?'<span class="pf-0">–</span>':''));});
     R.push('minmax(min-content,'+fr+'fr)');row++;
   };
   opdRooms().forEach(function(rn,ri){
     h+=opdPfAt(row,1,2,1,'pf-r top',esc(rn),'--rc:'+OPD_RC[ri%OPD_RC.length]);
+    var X=DW.map(function(dw){var a=rm(dw,ri,'am'),b=rm(dw,ri,'pm'),T=function(L){return L.map(function(fn){return fn();});};return {am:a,pm:b,A:opdWeekAll(T(a),T(b))};});
     OPD_SES.forEach(function(ses,z){
       h+=opdPfAt(row,2,1,1,'pf-ss'+(z?'':' top'),opdSesLbl(ses)+'<small>'+esc(opdSesTime(ses))+'</small>');
-      line(z?'':' top',12,function(dw){return rm(dw,ri,ses);});
+      line(z?'':' top',12,function(dw,c){return X[c][ses].map(function(fn){return fn(X[c].A.all(fn())?opdPfTag('pf-ad','ทั้งวัน'):'');}).join('');},function(c){return X[c].A.one?2-z*2:1;}); // ทั้งวัน = ช่องเดียวสูง 2 แถว
     });
   });
   opdOrRows().forEach(function(rn,r){
@@ -5813,11 +5828,11 @@ function opdPfWeekMonth(y,m,N){
     var days=of(dw);
     return opdWeekCell(days,ri,ses).map(function(g){
       var ks=Object.keys(g.q),one=ks.length<2;
-      return opdPfTile([g.id],null,{x:opdPfTag('pf-t',g.t)+(one?opdPfMax(g.q[ks[0]].q):'')+opdPfNo(N,g.is.map(function(i){return i+'|'+ri+'-'+ses;})),
+      return function(tag){return opdPfTile([g.id],null,{x:(tag||'')+opdPfTag('pf-t',g.t)+(one?opdPfMax(g.q[ks[0]].q):'')+opdPfNo(N,g.is.map(function(i){return i+'|'+ri+'-'+ses;})),
         s:(dw%6&&g.all.length===days.length?'ทุกสัปดาห์':'วันที่ '+g.all.join(', '))
           +(one?'':ks.filter(Boolean).map(function(k){return '<br>'+opdPfMax(g.q[k].q)+' วันที่ '+g.q[k].ds.join(', ');}).join(''))
-          +(g.lv.length?' <em>ลา '+g.lv.join(', ')+' '+MS[m]+'</em>':'')});
-    }).join('');
+          +(g.lv.length?' <em>ลา '+g.lv.join(', ')+' '+MS[m]+'</em>':'')});};
+    });
   },function(dw,r){
     var days=of(dw),own=opdOrOwn(days,r),no=function(L){return opdPfNo(N,[].concat.apply([],L.map(function(i){return opdCapKeys('or',r).map(function(k){return i+'|'+k;});})));};
     return (C[dw+'|'+r]||[]).map(function(e){
@@ -5840,8 +5855,8 @@ function opdPfTpl(y,m){
   },function(dw,ri,ses){
     return (opdTE()[dw+'|'+ri+'-'+ses]||[]).map(function(e){
       var B=opdCapBase('rm',dw,ri,ses,e.d);
-      return opdPfTile([e.d],null,{x:opdPfTag('pf-t',e.t)+opdPfMax(B.q),s:esc(opdWeeksTxtM(e.w,dw,y,m))+nt(B.dt)});
-    }).join('');
+      return function(tag){return opdPfTile([e.d],null,{x:(tag||'')+opdPfTag('pf-t',e.t)+opdPfMax(B.q),s:esc(opdWeeksTxtM(e.w,dw,y,m))+nt(B.dt)});};
+    });
   },function(dw,r){
     var B=opdCapBase('or',dw,r);
     return (opdOE()[dw+'|'+r]||[]).map(function(e){
